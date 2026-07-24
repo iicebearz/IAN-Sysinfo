@@ -1,0 +1,29 @@
+package com.ian.sysinfo.util
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.topjohnwu.superuser.Shell
+
+// ponytail: Compose-backed state so Dashboard recomposes when root check completes.
+object RootUtil {
+    var isRooted by mutableStateOf(false)
+        private set
+
+    var rootStatus by mutableStateOf("Checking...")
+        private set
+
+    fun init() {
+        Shell.getShell { shell ->
+            isRooted = shell.isRoot
+            rootStatus = if (isRooted) "Rooted" else "No Root"
+        }
+    }
+
+    fun exec(cmd: String): Shell.Result = Shell.cmd(cmd).exec()
+
+    fun execOrNull(cmd: String): String? {
+        val result = Shell.cmd(cmd).exec()
+        return if (result.isSuccess) result.out.joinToString("\n").trim().ifEmpty { null } else null
+    }
+}
