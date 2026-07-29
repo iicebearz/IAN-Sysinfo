@@ -35,16 +35,14 @@ private fun MemoryContent(sys: SystemInfo) {
                 label = "RAM",
                 used = sys.ramUsed,
                 total = sys.ramTotal,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(end = 8.dp)
+                color = MaterialTheme.colorScheme.primary
             )
             CircularUsage(
                 percentage = sys.storagePct,
-                label = "ROM",
+                label = "Internal",
                 used = sys.storageUsed,
                 total = sys.storageTotal,
-                color = MaterialTheme.colorScheme.tertiary,
-                modifier = Modifier.padding(start = 8.dp)
+                color = MaterialTheme.colorScheme.tertiary
             )
         }
 
@@ -63,7 +61,7 @@ private fun MemoryContent(sys: SystemInfo) {
             FilterChip(
                 selected = selectedTab == 1,
                 onClick = { selectedTab = 1 },
-                label = { Text("ROM") }
+                label = { Text("Internal") }
             )
         }
     }
