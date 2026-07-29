@@ -423,18 +423,20 @@ fun MiniGraph(
     maxHeight: Float = 40f
 ) {
     val animatedValues = values.mapIndexed { index, value ->
-        val animatedValue = remember { Animatable(0f) }
-        LaunchedEffect(value) {
-            animatedValue.animateTo(
-                targetValue = value,
-                animationSpec = tween(
-                    durationMillis = 300,
-                    delayMillis = index * 50,
-                    easing = FastOutSlowInEasing
+        key(index) {
+            val animatedValue = remember { Animatable(0f) }
+            LaunchedEffect(value) {
+                animatedValue.animateTo(
+                    targetValue = value,
+                    animationSpec = tween(
+                        durationMillis = 300,
+                        delayMillis = index * 50,
+                        easing = FastOutSlowInEasing
+                    )
                 )
-            )
+            }
+            animatedValue.value
         }
-        animatedValue.value
     }
 
     Canvas(modifier = modifier.height(maxHeight.dp)) {
