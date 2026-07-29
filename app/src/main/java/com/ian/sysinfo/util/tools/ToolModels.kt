@@ -1,4 +1,4 @@
-package com.ian.sysinfo.ui.screens.tools
+package com.ian.sysinfo.util.tools
 
 import android.content.Context
 import androidx.compose.ui.graphics.vector.ImageVector

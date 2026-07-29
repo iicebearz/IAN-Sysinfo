@@ -27,8 +27,23 @@ android {
 
     buildFeatures { compose = true; buildConfig = true }
 
+    signingConfigs {
+        create("release") {
+            storeFile = file("../release-key.jks")
+            storePassword = "ian123456"
+            keyAlias = "ian-sysinfo"
+            keyPassword = "ian123456"
+        }
+    }
+
     buildTypes {
         debug { isMinifyEnabled = false }
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.getByName("release")
+        }
     }
 }
 

@@ -1,4 +1,4 @@
-package com.ian.sysinfo.ui.screens.tools
+package com.ian.sysinfo.util.tools
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Code

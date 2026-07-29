@@ -1,4 +1,4 @@
-package com.ian.sysinfo.ui.screens.tools
+package com.ian.sysinfo.util.tools
 
 /**
  * Single source of truth for what appears on the Tools screen, in what order.
@@ -12,10 +12,9 @@ fun buildToolSections(deps: ToolDeps): List<ToolSectionDef> = listOf(
     ToolSectionDef(
         "Performance & Kernel Control",
         listOf(
-            cpuGpuTuningTool(deps),
+            androidEnhancerTool(deps),
             memoryManagementTool(deps),
             flushRamTool(),
-            batteryDozeTool(deps),
             dndControlTool(deps),
         )
     ),
@@ -27,7 +26,7 @@ fun buildToolSections(deps: ToolDeps): List<ToolSectionDef> = listOf(
             ksuWebUiTool(deps),
             systemModdingTool(deps),
             appManagementTool(deps),
-            realtimeMonitorTool(deps),
+            fpsOverlayTool(deps),
         )
     ),
 )

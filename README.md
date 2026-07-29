@@ -8,8 +8,9 @@ All-in-one Android system utility & performance toolkit.
 
 ## Screens
 
-- **Dashboard** — bento-style overview: system, memory (RAM + storage donut charts), battery, thermal zones, CPU/GPU, root status
-- **Tools** — performance & kernel control, advanced system utilities, DND control. Each tool opens a BottomPopup with action options and live shell output. Flush RAM includes Safe/Aggressive/Extreme mode picker.
+- **Dashboard** — bento-style overview: system, expandable memory (RAM + Internal + SD Card), battery, thermal (CPU/GPU/Battery top row), CPU/GPU, root status
+- **Monitor** — live CPU/GPU monitor: per-cluster freq, usage %, temps, FPS, refresh rate, device specs
+- **Tools** — performance & kernel control, advanced system utilities. Interactive popups with live sysfs read/write, governor/frequency selection, ZRAM controls, charging toggles.
 - **Profile** — app info, version, build
 
 ## Features
@@ -17,32 +18,42 @@ All-in-one Android system utility & performance toolkit.
 ### Dashboard
 - System info: device, model, Android version, kernel, uptime, deep sleep
 - Root status indicator (auto-detect on launch)
-- Memory: RAM & storage usage with animated donut charts (reads `/proc/meminfo`, `StatFs`)
-- Battery: level, health, technology, temperature, voltage (reads `power_supply` uevent)
-- Thermal: all sysfs thermal zones (`/sys/class/thermal/thermal_zone*`) + battery temp, sorted by hottest, expandable list
+- Memory: RAM + Internal Storage donut charts with expandable SD Card section (reads `/proc/meminfo`, `StatFs`)
+- Battery: level, status, health, tech, temp, voltage, plugged type, current (BatteryManager API — no root, sysfs fallback for current)
+- Thermal: CPU/GPU/Battery temperature summary row, expandable list of all sysfs zones
 - CPU: cores, architecture, governor, max frequency
-- GPU: model, frequency, usage (reads kgsl / Mali / proc paths)
+- GPU: model, frequency, usage, temperature (reads kgsl / Mali / proc paths + thermal zones)
 - Chipset detection: `/proc/cpuinfo` SoC vendor (Qualcomm Snapdragon, MediaTek, Exynos, Kirin, Google Tensor)
 
-### Tools (decomposed — each tool in its own file under `ui/screens/tools/`)
-- **CPU/GPU Tuning** — governor control, frequency limits, boost profiles
-- **Memory Management** — LMK settings, ZRAM config, swap management
+### Tools (Interactive)
+
+- **Android Enhancer** — kernel tuning profiles: Powersaver, Auto, Balanced, Performance, Gaming. BottomSheet UI with skip toggles. Detects [Encore](https://github.com/Rem01Gaming/encore) Magisk module — Gaming mode auto-uses Encore's SoC-aware performance script. Falls back to bundled [Android Enhancer](https://github.com/iamlooper/Android-Enhancer) shell script.
+- **Memory Management** — ZRAM resize (swapoff → reset → mkswap → swapon), compression algorithm selector, swappiness slider, dirty ratio display.
 - **Flush RAM** — Safe (`flush`), Aggressive (`flush2`), Extreme (`flush3`)
-- **Battery & Doze** — wakelock blocker, deep sleep, idle drain monitoring
-- **DND Control** — toggle DND, view schedules, check DND status, per-app config redirect
-- **Kernel Flasher** — flash kernel, backup/restore boot partition
+- **DND Control** — toggle DND, view schedules, check DND status, per-app config redirect (system API, no root)
+- **Kernel Flasher** — flash kernel, backup/restore boot partition to `IAN/Kernel/Backup/` with `backup.log`
 - **Dex2oat Compiler** — compile all/system apps, speed-profile mode
 - **KsuWebUI** — launch KernelSU WebUI, manage modules
-- **System Modding** — build.prop editor, settings editor, DPI changer
+- **System Modding** — DPI changer with apply/reset, build.prop editor (read/write/edit/delete/backup/restore), settings DB viewer
 - **App Management** — debloater, activity launcher, app info
-- **Real-time Monitor** — FPS counter, CPU monitor, network traffic
+
+### Monitor (TabRow: CPU / GPU / Memory / Battery / Network)
+- **Line charts** — rolling 60-sample history with grid, fill, and critical threshold (80°C)
+- **CPU** — usage %, temperature, per-cluster or per-core freq view toggle, governor
+- **GPU** — load %, temperature, frequency, model
+- **Memory** — RAM usage history, storage summary
+- **Battery** — level history, status, temp, voltage
+- **Network** — RX/TX rate history (KB/s)
+- All data refreshes every 2s via `LaunchedEffect` + `Dispatchers.IO`
+- Custom `Canvas` line chart component in `ui/components/MonitorLineChart.kt`
 
 ### UI
 - Shimmer skeleton — per-screen layouts (card shapes, donut placeholders, avatar)
 - BottomPopup (ModalBottomSheet) on every tool for contextual actions
+- Interactive pickers — governor, frequency, ZRAM size, compression algorithm, thermal profile
 - Live shell output display in tool popups
 - Animations — pulse battery %, animated donut sweep, nav bar icon spring bounce, slide+fade tab transitions
-- 3-tab floating nav pill — Dashboard, Tools, Profile
+- 4-tab floating nav pill — Dashboard, Monitor, Tools, Profile
 - Dark theme — Ubuntu font, green accent (`#2ED573`)
 
 ## Dependencies
@@ -65,31 +76,23 @@ All-in-one Android system utility & performance toolkit.
 
 - Auto-detects root on app launch via libsu
 - Root status displayed on Dashboard
-- All tools use `RootUtil.exec()` / `RootUtil.execOrNull()` for shell commands
-- FlushRAM uses `su -c flush/flush2/flush3` binary commands from util
-- Non-root fallback: basic info from `/proc` and `/sys` still works without root
+- **Interactive tools** write to sysfs via `RootUtil.writeSysfs()` / `RootUtil.exec()` for real-time kernel tuning
+- Non-root fallback: basic info from `/proc` and `/sys` still works without root; interactive controls require root
 
 ## Adding a New Tool
 
-1. Create `NewToolNameTool.kt` in `ui/screens/tools/`
+1. Create `NewToolNameTool.kt` in `ui/screens/tools/` (or `util/` for tool+logic bundles)
 2. Define `fun newToolNameTool(deps: ToolDeps): ToolDef`
-3. Add `newToolNameTool(deps)` to the relevant section in `ToolRegistry.kt`
-
-That's it — `ToolsScreen.kt` doesn't need to change.
+3. Define a `@Composable fun NewToolNamePopup(...)` for interactive controls
+4. Add `newToolNameTool(deps)` to the relevant section in `ToolRegistry.kt`
+5. Add a `SOME_TITLE -> NewToolNamePopup(...)` branch in `ToolsScreen.kt`
 
 ## Notes
 
 - Reads `/proc`, `/sys` directly for basic info (no root required)
-- Root required for: tool execution, flush RAM, kernel flashing, system modding
+- Root required for: tool execution, sysfs writes, flush RAM, kernel flashing, system modding
 - No network access or internet permission declared
 - All shell commands run via libsu with automatic root handling
-
-### Fixed bugs (v1.0.0)
-- Uptime now uses `SystemClock.elapsedRealtime()` (was `System.nanoTime()` — arbitrary base, overflow risk)
-- CPU max frequency scans all cores (was only reading cpu0)
-- RAM usage uses `MemAvailable` (was `total - free - cached` — missing buffers/slab)
-- GPU frequency uses `maxOf` (was `.lastOrNull()` — assumes ascending order)
-- Removed `BATTERY_STATS` permission (signature/privileged only, never granted)
 
 ## Project tree
 
@@ -99,6 +102,14 @@ IAN/
 │   ├── build.gradle.kts
 │   └── src/main/
 │       ├── AndroidManifest.xml
+│       ├── assets/
+│       │   ├── enhancer/
+│       │   │   └── apply.sh
+│       │   └── buildprop/
+│       │       ├── read.sh
+│       │       ├── write.sh
+│       │       ├── backup.sh
+│       │       └── restore.sh
 │       ├── java/com/ian/sysinfo/
 │       │   ├── MainActivity.kt
 │       │   ├── ui/
@@ -107,30 +118,37 @@ IAN/
 │       │   │   ├── Theme.kt
 │       │   │   └── screens/
 │       │   │       ├── DashboardScreen.kt
-│       │   │       ├── PlaceholderScreen.kt
+│       │   │       ├── MonitorScreen.kt
 │       │   │       ├── ProfileScreen.kt
 │       │   │       ├── ToolsScreen.kt
+│       │   │       ├── dashboard/
+│       │   │       │   ├── DashboardModels.kt
+│       │   │       │   ├── DashboardComponents.kt
+│       │   │       │   ├── DashboardRegistry.kt
+│       │   │       │   ├── OverviewSection.kt
+│       │   │       │   ├── MemorySection.kt
+│       │   │       │   ├── BatterySection.kt
+│       │   │       │   ├── ThermalSection.kt
+│       │   │       │   └── CpuGpuSection.kt
 │       │   │       └── tools/
 │       │   │           ├── ToolModels.kt
 │       │   │           ├── ToolRegistry.kt
-│       │   │           ├── CpuGpuTuningTool.kt
+│       │   │           ├── AndroidEnhancerTool.kt
 │       │   │           ├── MemoryManagementTool.kt
 │       │   │           ├── FlushRamTool.kt
-│       │   │           ├── BatteryDozeTool.kt
 │       │   │           ├── DndControlTool.kt
 │       │   │           ├── KernelFlasherTool.kt
 │       │   │           ├── Dex2oatTool.kt
 │       │   │           ├── KsuWebUiTool.kt
 │       │   │           ├── SystemModdingTool.kt
-│       │   │           ├── AppManagementTool.kt
-│       │   │           └── RealtimeMonitorTool.kt
+│       │   │           └── AppManagementTool.kt
 │       │   └── util/
 │       │       ├── RootUtil.kt
 │       │       ├── SystemInfo.kt
+│       │       ├── BuildPropRunner.kt
+│       │       ├── enhancer/
+│       │       │   └── EnhancerRunner.kt
 │       │       └── flush-ram/
-│       │           ├── flush
-│       │           ├── flush2
-│       │           └── flush3
 │       └── res/
 │           ├── drawable/
 │           ├── font/
@@ -138,23 +156,14 @@ IAN/
 │           │   ├── ubuntu_font.xml
 │           │   ├── ubuntu_medium.ttf
 │           │   └── ubuntu_regular.ttf
-│           ├── mipmap-hdpi/
-│           ├── mipmap-mdpi/
-│           ├── mipmap-xhdpi/
-│           ├── mipmap-xxhdpi/
-│           ├── mipmap-xxxhdpi/
+│           ├── mipmap-*/ (launcher icons)
 │           └── values/
 │               ├── strings.xml
 │               └── themes.xml
 ├── build.gradle.kts
 ├── gradle/
-│   └── wrapper/
-│       ├── gradle-wrapper.jar
-│       └── gradle-wrapper.properties
 ├── gradle.properties
 ├── gradlew
-├── gradlew.bat
-├── local.properties
 ├── README.md
 └── settings.gradle.kts
 ```

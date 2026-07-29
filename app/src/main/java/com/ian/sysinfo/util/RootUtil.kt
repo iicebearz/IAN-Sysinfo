@@ -26,4 +26,19 @@ object RootUtil {
         val result = Shell.cmd(cmd).exec()
         return if (result.isSuccess) result.out.joinToString("\n").trim().ifEmpty { null } else null
     }
+
+    fun writeSysfs(path: String, value: Any): Boolean {
+        val result = Shell.cmd("echo '$value' > '$path'").exec()
+        return result.isSuccess
+    }
+
+    fun readSysfs(path: String): String? {
+        val result = Shell.cmd("cat $path").exec()
+        return if (result.isSuccess) result.out.joinToString("\n").trim().ifEmpty { null } else null
+    }
+
+    fun testFile(path: String): Boolean {
+        val result = Shell.cmd("test -f $path && echo exists || echo no").exec()
+        return result.isSuccess && result.out.firstOrNull()?.trim() == "exists"
+    }
 }

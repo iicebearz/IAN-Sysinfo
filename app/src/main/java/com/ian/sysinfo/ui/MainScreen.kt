@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Person
@@ -27,6 +28,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.ian.sysinfo.ui.screens.DashboardScreen
+import com.ian.sysinfo.ui.screens.MonitorScreen
 import com.ian.sysinfo.ui.screens.ProfileScreen
 import com.ian.sysinfo.ui.screens.ToolsScreen
 
@@ -34,6 +36,7 @@ data class BottomNavItem(val route: String, val label: String, val icon: ImageVe
 
 private val navItems = listOf(
     BottomNavItem("dashboard", "Dashboard", Icons.Filled.Dashboard),
+    BottomNavItem("monitor", "Monitor", Icons.Filled.BarChart),
     BottomNavItem("tools", "Tools", Icons.Filled.Build),
     BottomNavItem("profile", "Profile", Icons.Filled.Person),
 )
@@ -72,6 +75,7 @@ fun MainScreen() {
                 popExitTransition = { slideOutHorizontally(tween(300)) { it } + fadeOut(tween(200)) }
             ) {
                 composable("dashboard") { DashboardScreen() }
+                composable("monitor") { MonitorScreen() }
                 composable("tools") { ToolsScreen() }
                 composable("profile") { ProfileScreen() }
             }

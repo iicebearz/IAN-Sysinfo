@@ -79,6 +79,32 @@ class SystemInfo(context: Context) {
         (stat.totalBytes - stat.availableBytes).toFloat() / stat.totalBytes
     }
 
+    // ponytail: SD card / external storage — mounted + accessible.
+    val sdCardAvailable: Boolean = run {
+        val external = context.getExternalFilesDirs(null)
+        external.size > 1 && external[1] != null && external[1]!!.canWrite()
+    }
+    val sdCardTotal: String = run {
+        if (!sdCardAvailable) return@run "N/A"
+        val dir = context.getExternalFilesDirs(null).getOrNull(1) ?: return@run "N/A"
+        val stat = StatFs(dir.path)
+        "%.1f GB".format(stat.totalBytes / 1_073_741_824.0)
+    }
+    val sdCardUsed: String = run {
+        if (!sdCardAvailable) return@run "N/A"
+        val dir = context.getExternalFilesDirs(null).getOrNull(1) ?: return@run "N/A"
+        val stat = StatFs(dir.path)
+        val free = stat.availableBytes
+        val total = stat.totalBytes
+        "%.1f GB".format((total - free) / 1_073_741_824.0)
+    }
+    val sdCardPct: Float = run {
+        if (!sdCardAvailable) return@run 0f
+        val dir = context.getExternalFilesDirs(null).getOrNull(1) ?: return@run 0f
+        val stat = StatFs(dir.path)
+        (stat.totalBytes - stat.availableBytes).toFloat() / stat.totalBytes
+    }
+
     // ponytail: BatteryManager API — no root needed, works on all devices.
     private val batteryIntent: Intent? = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
 
@@ -181,6 +207,21 @@ class SystemInfo(context: Context) {
             if (total > 0) "${(busy * 100 / total)}%" else "0%"
         } else null
     } ?: "N/A"
+
+    // ponytail: GPU temp from thermal zones (type contains "gpu") or kgsl sysfs.
+    val gpuTemp: Float = run {
+        // Try thermal zones first — most reliable on Qualcomm/MediaTek
+        val gpuZone = thermalZones.firstOrNull { it.label.lowercase().contains("gpu") }
+        if (gpuZone != null) return@run gpuZone.celsius
+
+        // Adreno kgsl path
+        readProc("/sys/class/kgsl/kgsl-3d0/temp")?.trim()?.toFloatOrNull()?.let { return@run it / 1000f }
+
+        // MediaTek thermal
+        readProc("/sys/class/thermal/thermal_zone1/temp")?.trim()?.toFloatOrNull()?.let { return@run it / 1000f }
+
+        0f
+    }
 
     private fun readProc(path: String): String? = try {
         BufferedReader(FileReader(path)).use { it.readText().trim() }

@@ -13,15 +13,28 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.ian.sysinfo.ui.BottomPopup
+import com.ian.sysinfo.ui.FullScreenTool
 import com.ian.sysinfo.ui.PopupButton
 import com.ian.sysinfo.ui.PopupOption
 import com.ian.sysinfo.ui.ShimmerLayout
-import com.ian.sysinfo.ui.screens.tools.*
+import com.ian.sysinfo.util.tools.APP_MANAGEMENT_TITLE
+import com.ian.sysinfo.util.tools.AppManagementPage
+import com.ian.sysinfo.util.tools.EnhancerSheetContent
+import com.ian.sysinfo.util.tools.FLUSH_RAM_TITLE
+import com.ian.sysinfo.util.tools.MEMORY_MANAGEMENT_TITLE
+import com.ian.sysinfo.util.tools.MemoryManagementPage
+import com.ian.sysinfo.util.tools.SYSTEM_MODDING_TITLE
+import com.ian.sysinfo.util.tools.SystemModdingPage
+import com.ian.sysinfo.util.tools.buildToolSections
+import com.ian.sysinfo.util.tools.flushModes
+import com.ian.sysinfo.util.tools.ToolDeps
+import com.ian.sysinfo.util.tools.ToolDef
+import com.ian.sysinfo.util.tools.FPSOverlayPage
 import com.ian.sysinfo.util.RootUtil
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ToolsScreen() {
     var loading by remember { mutableStateOf(true) }
@@ -95,54 +108,36 @@ fun ToolsScreen() {
     }
 
     selectedTool?.let { tool ->
-        if (tool.title == FLUSH_RAM_TITLE) {
-            FlushRamPopup(
-                visible = true,
-                onDismiss = { selectedTool = null },
-                selectedMode = flushModeIndex,
-                onModeChange = { flushModeIndex = it; flushExecuted = false; flushMessage = "" },
-                executed = flushExecuted,
-                message = flushMessage,
-                onExecute = {
-                    flushExecuted = true
-                    scope.launch(Dispatchers.IO) {
-                        try {
-                            val mode = flushModes[flushModeIndex]
-                            RootUtil.exec(mode.command)
-                            flushMessage = "${mode.name} flush completed"
-                        } catch (_: Exception) {
-                            flushMessage = "Root access required"
+        when (tool.title) {
+            FLUSH_RAM_TITLE -> FlushRamPage(visible = true, onBack = { selectedTool = null }, selectedMode = flushModeIndex, onModeChange = { flushModeIndex = it; flushExecuted = false; flushMessage = "" }, executed = flushExecuted, message = flushMessage, onExecute = { flushExecuted = true; scope.launch(Dispatchers.IO) { try { val mode = flushModes[flushModeIndex]; RootUtil.exec(mode.command); flushMessage = "${mode.name} flush completed" } catch (_: Exception) { flushMessage = "Root access required" } } })
+            MEMORY_MANAGEMENT_TITLE -> MemoryManagementPage(visible = true, onBack = { selectedTool = null })
+            SYSTEM_MODDING_TITLE -> SystemModdingPage(visible = true, onBack = { selectedTool = null })
+            APP_MANAGEMENT_TITLE -> AppManagementPage(visible = true, onBack = { selectedTool = null })
+            "Android Enhancer" -> { }
+            "FPS Overlay" -> FPSOverlayPage(visible = true, onBack = { selectedTool = null })
+            else -> FullScreenTool(visible = true, onDismiss = { selectedTool = null }, title = tool.popupTitle) {
+                Column(Modifier.fillMaxSize()) {
+                    tool.popupOptions.forEach { opt -> PopupOption(opt.label, opt.desc) { opt.action() } }
+                    if (shellResult.isNotEmpty()) {
+                        Spacer(Modifier.height(8.dp))
+                        Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), modifier = Modifier.fillMaxWidth()) {
+                            Text(shellResult, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
+                        Spacer(Modifier.height(8.dp))
+                        PopupButton(text = "Close", onClick = { selectedTool = null })
                     }
-                }
-            )
-        } else {
-            BottomPopup(
-                visible = true,
-                onDismiss = { selectedTool = null },
-                title = tool.popupTitle
-            ) {
-                tool.popupOptions.forEach { opt ->
-                    PopupOption(opt.label, opt.desc) { opt.action() }
-                }
-                if (shellResult.isNotEmpty()) {
-                    Spacer(Modifier.height(8.dp))
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            shellResult,
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(12.dp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    PopupButton(text = "Close", onClick = { selectedTool = null })
                 }
             }
+        }
+    }
+
+    if (selectedTool?.title == "Android Enhancer") {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(
+            onDismissRequest = { selectedTool = null },
+            sheetState = sheetState,
+        ) {
+            EnhancerSheetContent(onBack = { selectedTool = null })
         }
     }
 }
@@ -150,38 +145,40 @@ fun ToolsScreen() {
 // ── Flush RAM popup (kept here: it's UI, the mode list lives in FlushRamTool.kt) ──
 
 @Composable
-private fun FlushRamPopup(
+private fun FlushRamPage(
     visible: Boolean,
-    onDismiss: () -> Unit,
+    onBack: () -> Unit,
     selectedMode: Int,
     onModeChange: (Int) -> Unit,
     executed: Boolean,
     message: String,
     onExecute: () -> Unit
 ) {
-    BottomPopup(visible = visible, onDismiss = onDismiss, title = FLUSH_RAM_TITLE) {
-        Text(
-            "Select flush mode:",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(Modifier.height(4.dp))
-        flushModes.forEachIndexed { i, mode ->
-            PopupOption(
-                title = mode.name, subtitle = mode.desc,
-                selected = i == selectedMode,
-                onClick = { onModeChange(i) }
+    FullScreenTool(visible = visible, onDismiss = onBack, title = FLUSH_RAM_TITLE) {
+        Column(Modifier.fillMaxSize()) {
+            Text(
+                "Select flush mode:",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-        }
-        Spacer(Modifier.height(12.dp))
-        PopupButton(
-            text = if (executed) "Done" else "Execute",
-            onClick = onExecute,
-            enabled = !executed
-        )
-        if (message.isNotEmpty()) {
-            Spacer(Modifier.height(8.dp))
-            Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.height(4.dp))
+            flushModes.forEachIndexed { i, mode ->
+                PopupOption(
+                    title = mode.name, subtitle = mode.desc,
+                    selected = i == selectedMode,
+                    onClick = { onModeChange(i) }
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+            PopupButton(
+                text = if (executed) "Done" else "Execute",
+                onClick = onExecute,
+                enabled = !executed
+            )
+            if (message.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+            }
         }
     }
 }
