@@ -16,17 +16,17 @@ private val Ubuntu = FontFamily(
 )
 
 private val Dark = darkColorScheme(
-    primary = Color(0xFF2ED573),
-    onPrimary = Color(0xFF0D1117),
-    secondary = Color(0xFFB5BCC7),
+    primary = Color(0xFF39D353),
+    onPrimary = Color(0xFF0B0F16),
+    secondary = Color(0xFF9AA4AF),
     tertiary = Color(0xFFFFB547),
     error = Color(0xFFFF5A5A),
-    background = Color(0xFF0D1117),
-    surface = Color(0xFF171C22),
+    background = Color(0xFF0B0F16),
+    surface = Color(0xFF1D232D),
     onBackground = Color(0xFFFFFFFF),
     onSurface = Color(0xFFFFFFFF),
-    surfaceVariant = Color(0xFF171C22),
-    onSurfaceVariant = Color(0xFFB5BCC7),
+    surfaceVariant = Color(0xFF161B22),
+    onSurfaceVariant = Color(0xFF9AA4AF),
     outline = Color(0xFF2A2F38),
 )
 
