@@ -6,7 +6,6 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
 import com.ian.sysinfo.util.tools.IanToolbox
-import java.io.File
 
 object StoragePermissionHelper {
     private const val PREFS_NAME = "ian_storage"
@@ -23,7 +22,8 @@ object StoragePermissionHelper {
     }
 
     fun hasPermission(context: Context): Boolean {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            // API 29+: MediaStore works without permission
             true
         } else {
             ContextCompat.checkSelfPermission(
@@ -33,12 +33,6 @@ object StoragePermissionHelper {
     }
 
     fun createToolboxDirs() {
-        listOf(
-            IanToolbox.ROOT,
-            IanToolbox.KERNEL_FLASHER,
-            IanToolbox.UPSCALE
-        ).forEach { dir ->
-            File(dir).mkdirs()
-        }
+        IanToolbox.ensureDirs()
     }
 }
