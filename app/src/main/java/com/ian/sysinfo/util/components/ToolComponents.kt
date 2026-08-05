@@ -118,7 +118,7 @@ fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 fun RowDivider() {
-    Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f), modifier = Modifier.padding(vertical = 8.dp))
+    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f), modifier = Modifier.padding(vertical = 8.dp))
 }
 
 @Composable
