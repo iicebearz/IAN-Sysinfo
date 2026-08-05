@@ -1,169 +1,177 @@
 # IAN SysInfo
 
-All-in-one Android system utility & performance toolkit.
+Root system toolkit for Android — dashboard, live monitor, kernel tuning, network diagnostics, video compression, WiFi WPS testing, Play Integrity check, and AI image upscaling.
 
-**Stack:** Kotlin 2.0.21 · Jetpack Compose · Material3 · libsu
+**Stack:** Kotlin · Jetpack Compose · Material3 · libsu · Media3 · OkHttp
 
-**Min SDK:** 29 · **Target:** 34 · **Version:** 1.0.0
+**Min SDK 29 · Target 34 · compileSdk 36 · Version 2 Build 2**
 
 ## Screens
 
-- **Dashboard** — bento-style overview: system, expandable memory (RAM + Internal + SD Card), battery, thermal (CPU/GPU/Battery top row), CPU/GPU, root status
-- **Monitor** — live CPU/GPU monitor: per-cluster freq, usage %, temps, FPS, refresh rate, device specs
-- **Tools** — performance & kernel control, advanced system utilities. Interactive popups with live sysfs read/write, governor/frequency selection, ZRAM controls, charging toggles.
-- **Profile** — app info, version, build
+- **Dashboard** — Bento grid: system overview, memory (RAM + storage), battery, CPU/GPU, thermal zones. Root auto-detected.
+- **Monitor** — Live charts (rolling 60-sample history): CPU/GPU usage + temp, memory, battery, network RX/TX. Refreshes every 2s.
+- **Tools** — Kernel tuning, system modding, video compression, image upscaling, network diagnostics, WiFi WPS testing, Play Integrity. Root required for write operations.
+- **Profile** — App info, version, contributors.
 
-## Features
+## Tools
 
-### Dashboard
-- System info: device, model, Android version, kernel, uptime, deep sleep
-- Root status indicator (auto-detect on launch)
-- Memory: RAM + Internal Storage donut charts with expandable SD Card section (reads `/proc/meminfo`, `StatFs`)
-- Battery: level, status, health, tech, temp, voltage, plugged type, current (BatteryManager API — no root, sysfs fallback for current)
-- Thermal: CPU/GPU/Battery temperature summary row, expandable list of all sysfs zones
-- CPU: cores, architecture, governor, max frequency
-- GPU: model, frequency, usage, temperature (reads kgsl / Mali / proc paths + thermal zones)
-- Chipset detection: `/proc/cpuinfo` SoC vendor (Qualcomm Snapdragon, MediaTek, Exynos, Kirin, Google Tensor)
+### Performance & Kernel Control
+- **Android Enhancer** — CPU/GPU/IO kernel tuning profiles (Powersaver / Balanced / Performance / Gaming).
+- **Memory Management** — ZRAM resize, compression algorithm, swappiness, dirty ratio.
+- **Flush RAM** — Drop page caches (safe/aggressive/extreme).
+- **DND Control** — Toggle DND, view schedules, per-app config.
 
-### Tools (Interactive)
+### Advanced System Utilities
+- **Kernel Flasher** — Flash kernel image, backup/restore boot partition to `/sdcard/IAN-TOOLBOX/kernel-flasher/`.
+- **Dex2oat Compiler** — Compile all/system apps with speed-profile mode.
+- **Video Compressor** — Native video & image compression. Video: Media3 Transformer, H.264/H.265/AV1 codec, quality presets, resolution scaling, FPS reduction, audio removal. Image: quality presets (Low/Medium/High), max resolution (720p/1080p/1440p), EXIF rotation handling. Runs as foreground service with progress notifications.
+- **Image Upscale** — ONNX-based super-resolution upscaling (2x/4x), Real-ESRGAN compatible models, output to `/sdcard/IAN-TOOLBOX/upscale/`.
+- **KSU WebUI** — Launch KernelSU WebUI for module management.
+- **System Modding** — DPI changer, build.prop editor, settings DB viewer.
+- **App Management** — Debloater, disable/enable/restore system apps.
+- **FPS Overlay** — Real-time FPS counter with CPU/GPU/temp/RAM stats. Game auto-detection.
 
-- **Android Enhancer** — kernel tuning profiles: Powersaver, Auto, Balanced, Performance, Gaming. BottomSheet UI with skip toggles. Detects [Encore](https://github.com/Rem01Gaming/encore) Magisk module — Gaming mode auto-uses Encore's SoC-aware performance script. Falls back to bundled [Android Enhancer](https://github.com/iamlooper/Android-Enhancer) shell script.
-- **Memory Management** — ZRAM resize (swapoff → reset → mkswap → swapon), compression algorithm selector, swappiness slider, dirty ratio display.
-- **Flush RAM** — Safe (`flush`), Aggressive (`flush2`), Extreme (`flush3`)
-- **DND Control** — toggle DND, view schedules, check DND status, per-app config redirect (system API, no root)
-- **Kernel Flasher** — flash kernel, backup/restore boot partition to `IAN/Kernel/Backup/` with `backup.log`
-- **Dex2oat Compiler** — compile all/system apps, speed-profile mode
-- **KsuWebUI** — launch KernelSU WebUI, manage modules
-- **System Modding** — DPI changer with apply/reset, build.prop editor (read/write/edit/delete/backup/restore), settings DB viewer
-- **App Management** — debloater, activity launcher, app info
+### Network & Security
+- **Network Checker** — DNS resolution, IPv4/IPv6 connectivity, HTTPS handshake, public IP + GeoIP, DNS provider latency (8 providers).
+- **WiFi WPS Tester** — Scan networks, test WPS PINs (Pixie Dust, default PIN, brute force, custom PIN). PIN database from 3wifi-wpspin (3333 PINs). Requires WiFi disabled during test.
+- **Play Integrity** — Google Play Integrity API attestation, DEVICE verdict check, MEETS_INTEGRITY verdict, JTI extraction and verification.
 
-### Monitor (TabRow: CPU / GPU / Memory / Battery / Network)
-- **Line charts** — rolling 60-sample history with grid, fill, and critical threshold (80°C)
-- **CPU** — usage %, temperature, per-cluster or per-core freq view toggle, governor
-- **GPU** — load %, temperature, frequency, model
-- **Memory** — RAM usage history, storage summary
-- **Battery** — level history, status, temp, voltage
-- **Network** — RX/TX rate history (KB/s)
-- All data refreshes every 2s via `LaunchedEffect` + `Dispatchers.IO`
-- Custom `Canvas` line chart component in `ui/components/MonitorLineChart.kt`
+## IAN-TOOLBOX
 
-### UI
-- Shimmer skeleton — per-screen layouts (card shapes, donut placeholders, avatar)
-- BottomPopup (ModalBottomSheet) on every tool for contextual actions
-- Interactive pickers — governor, frequency, ZRAM size, compression algorithm, thermal profile
-- Live shell output display in tool popups
-- Animations — pulse battery %, animated donut sweep, nav bar icon spring bounce, slide+fade tab transitions
-- 4-tab floating nav pill — Dashboard, Monitor, Tools, Profile
-- Dark theme — Ubuntu font, green accent (`#2ED573`)
+Output directory structure created on device at `/sdcard/IAN-TOOLBOX/`:
+
+```
+IAN-TOOLBOX/
+├── kernel-flasher/   # Kernel flash logs and backups
+├── compression/      # Compressed video/image output
+└── upscale/          # Upscaled image output
+```
+
+## Dashboard Cards
+
+| Card | Content |
+|------|---------|
+| Overview | Device, model, Android, kernel, uptime, deep sleep, root status, custom icon |
+| Memory | RAM + internal storage donut charts, expandable SD card |
+| Storage | Internal + SD capacity and usage |
+| Battery | Level, status, health, temp, voltage, current, charge type |
+| CPU | Cores, arch, governor, max freq, usage bars |
+| GPU | Model, freq, load, temp |
+| Thermal | CPU/GPU/battery temp summary, expandable sysfs zone list |
+
+## Monitor Tabs
+
+| Tab | Metrics |
+|-----|---------|
+| CPU | Usage %, temperature, cluster/core frequency |
+| GPU | Load, temperature, model, frequency |
+| Memory | Usage %, chart, storage summary |
+| Battery | Level chart, status, temp, voltage |
+| Network | RX/TX rate history (KB/s) |
+
+## Root
+
+- Auto-detects via libsu on launch
+- Dashboard shows root status
+- Write tools use `RootUtil.exec()` / `RootUtil.writeSysfs()`
+- Non-root: basic info from `/proc` and `/sys` still works
 
 ## Dependencies
 
-- Jetpack Compose BOM 2024.10.01
-- Material3
-- Navigation Compose 2.8.5
-- Activity Compose 1.9.3
-- Core KTX 1.13.1
-- Lifecycle Runtime KTX 2.8.7
-- Material Icons Extended
-- libsu 6.0.0 (root shell access)
+| Library | Version |
+|---------|---------|
+| Compose BOM | 2024.10.01 |
+| Material3 | — |
+| Navigation Compose | 2.8.5 |
+| Activity Compose | 1.9.3 |
+| Core KTX | 1.13.1 |
+| Lifecycle Runtime KTX | 2.8.7 |
+| Material Icons Extended | — |
+| libsu | 6.0.0 |
+| WpsConnectionLibrary | v2.0.0 |
+| Media3 Transformer | 1.5.0 |
+| Media3 Effect | 1.5.0 |
+| Media3 Common | 1.5.0 |
+| ExifInterface | 1.3.7 |
+| Play Integrity API | 1.4.0 |
+| Gson | 2.11.0 |
+| OkHttp | 4.12.0 |
+| Kotlin Coroutines Play Services | 1.8.1 |
+| Coil Compose | 2.7.0 |
 
 ## Permissions
 
-- `PACKAGE_USAGE_STATS` — optional, for extended stats (user must enable via Settings → Usage Access)
-- `ACCESS_NOTIFICATION_POLICY` — for DND control (user must grant via Settings → Sound → DND)
+| Permission | Purpose |
+|------------|---------|
+| `ACCESS_WIFI_STATE`, `CHANGE_WIFI_STATE` | WiFi scanning for WPS tester |
+| `ACCESS_NETWORK_STATE` | Network connectivity check |
+| `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | WiFi scan results (Android requirement) |
+| `PACKAGE_USAGE_STATS` | Extended stats (optional) |
+| `ACCESS_NOTIFICATION_POLICY` | DND control |
+| `SYSTEM_ALERT_WINDOW` | FPS overlay |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` | Compression and FPS overlay services |
+| `INTERNET` | Network checker, Play Integrity, upscaling |
 
-## Root Support
+## Adding a Tool
 
-- Auto-detects root on app launch via libsu
-- Root status displayed on Dashboard
-- **Interactive tools** write to sysfs via `RootUtil.writeSysfs()` / `RootUtil.exec()` for real-time kernel tuning
-- Non-root fallback: basic info from `/proc` and `/sys` still works without root; interactive controls require root
-
-## Adding a New Tool
-
-1. Create `NewToolNameTool.kt` in `ui/screens/tools/` (or `util/` for tool+logic bundles)
+1. Create `NewToolNameTool.kt` in `util/tools/`
 2. Define `fun newToolNameTool(deps: ToolDeps): ToolDef`
-3. Define a `@Composable fun NewToolNamePopup(...)` for interactive controls
-4. Add `newToolNameTool(deps)` to the relevant section in `ToolRegistry.kt`
-5. Add a `SOME_TITLE -> NewToolNamePopup(...)` branch in `ToolsScreen.kt`
+3. For full-screen pages: define `@Composable fun NewToolNamePage(visible, onBack)`
+4. Add to section in `ToolRegistry.kt`
+5. Add routing in `ToolsScreen.kt`
 
-## Notes
-
-- Reads `/proc`, `/sys` directly for basic info (no root required)
-- Root required for: tool execution, sysfs writes, flush RAM, kernel flashing, system modding
-- No network access or internet permission declared
-- All shell commands run via libsu with automatic root handling
-
-## Project tree
+## Project Structure
 
 ```
-IAN/
-├── app/
-│   ├── build.gradle.kts
-│   └── src/main/
-│       ├── AndroidManifest.xml
-│       ├── assets/
-│       │   ├── enhancer/
-│       │   │   └── apply.sh
-│       │   └── buildprop/
-│       │       ├── read.sh
-│       │       ├── write.sh
-│       │       ├── backup.sh
-│       │       └── restore.sh
-│       ├── java/com/ian/sysinfo/
-│       │   ├── MainActivity.kt
-│       │   ├── ui/
-│       │   │   ├── MainScreen.kt
-│       │   │   ├── SharedComponents.kt
-│       │   │   ├── Theme.kt
-│       │   │   └── screens/
-│       │   │       ├── DashboardScreen.kt
-│       │   │       ├── MonitorScreen.kt
-│       │   │       ├── ProfileScreen.kt
-│       │   │       ├── ToolsScreen.kt
-│       │   │       ├── dashboard/
-│       │   │       │   ├── DashboardModels.kt
-│       │   │       │   ├── DashboardComponents.kt
-│       │   │       │   ├── DashboardRegistry.kt
-│       │   │       │   ├── OverviewSection.kt
-│       │   │       │   ├── MemorySection.kt
-│       │   │       │   ├── BatterySection.kt
-│       │   │       │   ├── ThermalSection.kt
-│       │   │       │   └── CpuGpuSection.kt
-│       │   │       └── tools/
-│       │   │           ├── ToolModels.kt
-│       │   │           ├── ToolRegistry.kt
-│       │   │           ├── AndroidEnhancerTool.kt
-│       │   │           ├── MemoryManagementTool.kt
-│       │   │           ├── FlushRamTool.kt
-│       │   │           ├── DndControlTool.kt
-│       │   │           ├── KernelFlasherTool.kt
-│       │   │           ├── Dex2oatTool.kt
-│       │   │           ├── KsuWebUiTool.kt
-│       │   │           ├── SystemModdingTool.kt
-│       │   │           └── AppManagementTool.kt
-│       │   └── util/
-│       │       ├── RootUtil.kt
-│       │       ├── SystemInfo.kt
-│       │       ├── BuildPropRunner.kt
-│       │       ├── enhancer/
-│       │       │   └── EnhancerRunner.kt
-│       │       └── flush-ram/
-│       └── res/
-│           ├── drawable/
-│           ├── font/
-│           │   ├── ubuntu_bold.ttf
-│           │   ├── ubuntu_font.xml
-│           │   ├── ubuntu_medium.ttf
-│           │   └── ubuntu_regular.ttf
-│           ├── mipmap-*/ (launcher icons)
-│           └── values/
-│               ├── strings.xml
-│               └── themes.xml
-├── build.gradle.kts
-├── gradle/
-├── gradle.properties
-├── gradlew
-├── README.md
-└── settings.gradle.kts
+IAN/app/src/main/java/com/ian/sysinfo/
+├── MainActivity.kt
+├── ui/
+│   ├── MainScreen.kt
+│   ├── SharedComponents.kt
+│   ├── Theme.kt
+│   └── screens/
+│       ├── DashboardScreen.kt
+│       ├── MonitorScreen.kt
+│       ├── ToolsScreen.kt
+│       └── ProfileScreen.kt
+└── util/
+    ├── RootUtil.kt
+    ├── SystemInfo.kt
+    ├── SystemStatsReader.kt
+    ├── GameDetector.kt
+    ├── dashboard/          (OverviewCard, MemoryCard, etc.)
+    ├── monitor/            (CpuMonitorCard, GpuMonitorCard, etc.)
+    ├── components/         (MonitorLineChart)
+    └── tools/
+        ├── ToolModels.kt
+        ├── ToolRegistry.kt
+        ├── IanToolbox.kt
+        ├── AndroidEnhancerTool.kt
+        ├── MemoryManagementTool.kt
+        ├── FlushRamTool.kt
+        ├── DndControlTool.kt
+        ├── KernelFlasherTool.kt
+        ├── Dex2oatTool.kt
+        ├── CompressorTool.kt
+        ├── CompressorPage.kt
+        ├── UpscaleTool.kt
+        ├── PlayIntegrityTool.kt
+        ├── KsuWebUiTool.kt
+        ├── SystemModdingTool.kt
+        ├── AppManagementTool.kt
+        ├── FPSOverlayTool.kt
+        ├── NetworkCheckerTool.kt
+        ├── WifiWpsTool.kt
+        ├── compressor/     (VideoCompressor, CompressorState, CompressionService)
+        ├── fpsoverlay/     (FPSOverlayService, View, Settings)
+        ├── upscale/        (UpscaleProcessor, UpscalePage)
+        ├── playintegrity/  (PlayIntegrityApi, Models, Page)
+        └── wifi/           (WpsPinGenerator)
+```
+
+## Build
+
+```bash
+./gradlew assembleDebug     # Debug build
+./gradlew assembleRelease   # Release build (requires signing key)
 ```
