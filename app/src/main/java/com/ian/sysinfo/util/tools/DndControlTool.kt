@@ -46,7 +46,9 @@ fun dndControlTool(deps: ToolDeps): ToolDef = ToolDef(
             val access = if (nm.isNotificationPolicyAccessGranted) "Granted" else "Not granted"
             deps.setResult("DND Mode: ${filterLabel(nm.currentInterruptionFilter)}\nPolicy access: $access")
         },
-    )
+    ),
+    titleKey = "dnd_title",
+    subtitleKey = "dnd_sub",
 )
 
 private fun notificationManager(context: Context): NotificationManager =

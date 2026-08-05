@@ -59,8 +59,6 @@ fun MainScreen() {
             )
         },
         containerColor = MaterialTheme.colorScheme.background,
-        // Ambil alih penuh window insets secara manual, supaya tidak ambigu/ke-konsumsi
-        // otomatis oleh Scaffold. Status bar tetap dihandle oleh TopAppBar itu sendiri.
         contentWindowInsets = WindowInsets(0, 0, 0, 0)
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {

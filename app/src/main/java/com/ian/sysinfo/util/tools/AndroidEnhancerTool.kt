@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.ian.sysinfo.ui.PopupButton
 import com.ian.sysinfo.util.RootUtil
 import com.ian.sysinfo.util.enhancer.EnhancerRunner
+import com.ian.sysinfo.util.i18n.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -33,9 +34,11 @@ private val ENCORE_MODULE = "/data/adb/modules/encore"
 fun androidEnhancerTool(deps: ToolDeps): ToolDef = ToolDef(
     icon = Icons.Filled.PhoneAndroid,
     title = "Android Enhancer",
-    subtitle = "Kernel tuning profiles: Power, Performance, Gaming",
+    subtitle = "CPU/GPU/IO kernel tuning profiles",
     popupTitle = "Android Enhancer",
     popupOptions = emptyList(),
+    titleKey = "enhancer_title",
+    subtitleKey = "enhancer_sub",
 )
 
 @Composable
@@ -58,8 +61,6 @@ fun EnhancerSheetContent(onBack: () -> Unit) {
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text("Select a tuning profile:", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-
         MODES.forEachIndexed { idx, (name, desc) ->
             val selected = idx == activeMode
             Surface(
@@ -83,9 +84,9 @@ fun EnhancerSheetContent(onBack: () -> Unit) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f))
 
         Text("Skip sections:", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        SkipToggle("Skip CPU", skipCpu) { skipCpu = it }
-        SkipToggle("Skip GPU", skipGpu) { skipGpu = it }
-        SkipToggle("Skip VM/LMK", skipVm) { skipVm = it }
+        SkipToggle(str("skip_cpu"), str("skip_cpu_desc"), skipCpu) { skipCpu = it }
+        SkipToggle(str("skip_gpu"), str("skip_gpu_desc"), skipGpu) { skipGpu = it }
+        SkipToggle(str("skip_vm"), str("skip_vm_desc"), skipVm) { skipVm = it }
 
         Spacer(Modifier.height(4.dp))
 
@@ -118,7 +119,7 @@ private fun buildCommand(context: android.content.Context, mode: String, hasEnco
 }
 
 @Composable
-private fun SkipToggle(label: String, checked: Boolean, onToggle: (Boolean) -> Unit) {
+private fun SkipToggle(label: String, description: String = "", checked: Boolean, onToggle: (Boolean) -> Unit) {
     Surface(
         onClick = { onToggle(!checked) },
         shape = RoundedCornerShape(8.dp),
@@ -126,7 +127,12 @@ private fun SkipToggle(label: String, checked: Boolean, onToggle: (Boolean) -> U
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(label, style = MaterialTheme.typography.bodySmall)
+            Column {
+                Text(label, style = MaterialTheme.typography.bodySmall)
+                if (description.isNotEmpty()) {
+                    Text(description, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
             Switch(checked = checked, onCheckedChange = onToggle)
         }
     }

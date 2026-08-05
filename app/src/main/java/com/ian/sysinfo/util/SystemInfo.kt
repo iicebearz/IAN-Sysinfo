@@ -42,68 +42,37 @@ class SystemInfo(context: Context) {
         if (freqs.isNotEmpty()) "${freqs.max() / 1000}MHz" else "N/A"
     }
 
-    val ramTotal: String = run {
-        val memInfo = readProc("/proc/meminfo") ?: ""
-        val total = memInfo.lines().firstOrNull { it.startsWith("MemTotal:") }
-            ?.replace(Regex("[^0-9]"), "")?.toLongOrNull() ?: 0L
-        "%.1f GB".format(total / 1_048_576.0)
-    }
-    val ramUsed: String = run {
-        val memInfo = readProc("/proc/meminfo") ?: ""
-        val lines = memInfo.lines()
-        val total = lines.firstOrNull { it.startsWith("MemTotal:") }?.replace(Regex("[^0-9]"), "")?.toLongOrNull() ?: 0L
-        val avail = lines.firstOrNull { it.startsWith("MemAvailable:") }?.replace(Regex("[^0-9]"), "")?.toLongOrNull() ?: 0L
-        val used = total - avail
-        "%.1f GB".format(used / 1_048_576.0)
-    }
-    val ramPct: Float = run {
-        val memInfo = readProc("/proc/meminfo") ?: return@run 0f
-        val lines = memInfo.lines()
-        val total = lines.firstOrNull { it.startsWith("MemTotal:") }?.replace(Regex("[^0-9]"), "")?.toLongOrNull() ?: 0L
-        val avail = lines.firstOrNull { it.startsWith("MemAvailable:") }?.replace(Regex("[^0-9]"), "")?.toLongOrNull() ?: 0L
-        if (total == 0L) 0f else (total - avail).toFloat() / total
+    private val memInfoLines: List<String> by lazy {
+        readProc("/proc/meminfo")?.lines() ?: emptyList()
     }
 
-    val storageTotal: String = run {
-        val stat = StatFs(Environment.getDataDirectory().path)
-        "%.1f GB".format(stat.totalBytes / 1_073_741_824.0)
-    }
-    val storageUsed: String = run {
-        val stat = StatFs(Environment.getDataDirectory().path)
-        val free = stat.availableBytes
-        val total = stat.totalBytes
-        "%.1f GB".format((total - free) / 1_073_741_824.0)
-    }
-    val storagePct: Float = run {
-        val stat = StatFs(Environment.getDataDirectory().path)
-        (stat.totalBytes - stat.availableBytes).toFloat() / stat.totalBytes
-    }
+    private val ramTotalKb: Long = memInfoLines.firstOrNull { it.startsWith("MemTotal:") }
+        ?.replace(Regex("[^0-9]"), "")?.toLongOrNull() ?: 0L
+    private val ramAvailKb: Long = memInfoLines.firstOrNull { it.startsWith("MemAvailable:") }
+        ?.replace(Regex("[^0-9]"), "")?.toLongOrNull() ?: 0L
+
+    val ramTotal: String = "%.1f GB".format(ramTotalKb / 1_048_576.0)
+    val ramUsed: String = "%.1f GB".format((ramTotalKb - ramAvailKb) / 1_048_576.0)
+    val ramPct: Float = if (ramTotalKb == 0L) 0f else (ramTotalKb - ramAvailKb).toFloat() / ramTotalKb
+
+    private val storageStat: StatFs by lazy { StatFs(Environment.getDataDirectory().path) }
+
+    val storageTotal: String = "%.1f GB".format(storageStat.totalBytes / 1_073_741_824.0)
+    val storageUsed: String = "%.1f GB".format((storageStat.totalBytes - storageStat.availableBytes) / 1_073_741_824.0)
+    val storagePct: Float = (storageStat.totalBytes - storageStat.availableBytes).toFloat() / storageStat.totalBytes
 
     // ponytail: SD card / external storage — mounted + accessible.
     val sdCardAvailable: Boolean = run {
         val external = context.getExternalFilesDirs(null)
         external.size > 1 && external[1] != null && external[1]!!.canWrite()
     }
-    val sdCardTotal: String = run {
-        if (!sdCardAvailable) return@run "N/A"
-        val dir = context.getExternalFilesDirs(null).getOrNull(1) ?: return@run "N/A"
-        val stat = StatFs(dir.path)
-        "%.1f GB".format(stat.totalBytes / 1_073_741_824.0)
+    private val sdCardStat: StatFs? by lazy {
+        if (!sdCardAvailable) null
+        else context.getExternalFilesDirs(null).getOrNull(1)?.let { StatFs(it.path) }
     }
-    val sdCardUsed: String = run {
-        if (!sdCardAvailable) return@run "N/A"
-        val dir = context.getExternalFilesDirs(null).getOrNull(1) ?: return@run "N/A"
-        val stat = StatFs(dir.path)
-        val free = stat.availableBytes
-        val total = stat.totalBytes
-        "%.1f GB".format((total - free) / 1_073_741_824.0)
-    }
-    val sdCardPct: Float = run {
-        if (!sdCardAvailable) return@run 0f
-        val dir = context.getExternalFilesDirs(null).getOrNull(1) ?: return@run 0f
-        val stat = StatFs(dir.path)
-        (stat.totalBytes - stat.availableBytes).toFloat() / stat.totalBytes
-    }
+    val sdCardTotal: String = sdCardStat?.let { "%.1f GB".format(it.totalBytes / 1_073_741_824.0) } ?: "N/A"
+    val sdCardUsed: String = sdCardStat?.let { "%.1f GB".format((it.totalBytes - it.availableBytes) / 1_073_741_824.0) } ?: "N/A"
+    val sdCardPct: Float = sdCardStat?.let { (it.totalBytes - it.availableBytes).toFloat() / it.totalBytes } ?: 0f
 
     // ponytail: BatteryManager API — no root needed, works on all devices.
     private val batteryIntent: Intent? = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))

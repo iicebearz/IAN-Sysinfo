@@ -12,10 +12,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.ian.sysinfo.ui.ShimmerLayout
-import com.ian.sysinfo.ui.screens.dashboard.DashboardSectionDef
-import com.ian.sysinfo.ui.screens.dashboard.Section
-import com.ian.sysinfo.ui.screens.dashboard.SectionSpan
-import com.ian.sysinfo.ui.screens.dashboard.buildDashboardSections
+import com.ian.sysinfo.util.dashboard.DashboardSectionDef
+import com.ian.sysinfo.util.dashboard.Section
+import com.ian.sysinfo.util.dashboard.SectionSpan
+import com.ian.sysinfo.util.dashboard.buildDashboardSections
 import com.ian.sysinfo.util.RootUtil
 import com.ian.sysinfo.util.SystemInfo
 import kotlinx.coroutines.Dispatchers
@@ -70,10 +70,6 @@ private fun DashboardBento(sys: SystemInfo) {
     }
 }
 
-/**
- * Packs sections into bento rows: two consecutive Half sections share a row,
- * a Full section (or a lone trailing Half) gets its own row.
- */
 private fun groupIntoBentoRows(sections: List<DashboardSectionDef>): List<List<DashboardSectionDef>> {
     val rows = mutableListOf<List<DashboardSectionDef>>()
     var i = 0

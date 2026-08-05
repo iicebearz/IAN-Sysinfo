@@ -1,7 +1,6 @@
 package com.ian.sysinfo.util
 
 import android.content.Context
-import com.ian.sysinfo.util.RootUtil
 import java.io.File
 
 // ponytail: extract assets, return shell commands, parse build.prop
@@ -55,12 +54,6 @@ object BuildPropRunner {
     fun restoreCommand(context: Context, src: String): String {
         val script = extractScript(context, "restore.sh") ?: return "echo 'Script not found'"
         return "sh $script $src"
-    }
-
-    /** Check if backup exists. */
-    fun backupExists(): Boolean {
-        val result = RootUtil.exec("test -f /sdcard/IAN/BuildProp/backup.prop && echo yes || echo no")
-        return result.isSuccess && result.out.firstOrNull()?.trim() == "yes"
     }
 
     private fun extractScript(context: Context, name: String): String? {

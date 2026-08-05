@@ -6,7 +6,7 @@ import androidx.compose.material.icons.filled.Code
 fun dex2oatTool(deps: ToolDeps): ToolDef = ToolDef(
     icon = Icons.Filled.Code,
     title = "Dex2oat Compiler",
-    subtitle = "On-device APK optimization for runtime performance",
+    subtitle = "Compile apps with dex2oat for speed",
     popupTitle = "Dex2oat Compiler",
     popupOptions = listOf(
         PopupAction("Compile All", "Re-optimize all installed apps") {

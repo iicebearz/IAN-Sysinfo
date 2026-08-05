@@ -20,7 +20,9 @@ const val FLUSH_RAM_TITLE = "Flush RAM"
 fun flushRamTool(): ToolDef = ToolDef(
     icon = Icons.Filled.CleaningServices,
     title = FLUSH_RAM_TITLE,
-    subtitle = "Clear cached memory and free up RAM instantly",
+    subtitle = "Drop page caches, free RAM",
     popupTitle = FLUSH_RAM_TITLE,
-    popupOptions = emptyList()
+    popupOptions = emptyList(),
+    titleKey = "flush_title",
+    subtitleKey = "flush_sub",
 )

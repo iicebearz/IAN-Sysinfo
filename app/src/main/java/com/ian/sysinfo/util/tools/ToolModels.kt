@@ -9,7 +9,9 @@ data class ToolDef(
     val title: String,
     val subtitle: String,
     val popupTitle: String,
-    val popupOptions: List<PopupAction> = emptyList()
+    val popupOptions: List<PopupAction> = emptyList(),
+    val titleKey: String = "",
+    val subtitleKey: String = "",
 )
 
 /** One row inside a tool's popup (e.g. "Governor Control"). */
@@ -20,7 +22,7 @@ data class PopupAction(
 )
 
 /** A group of tools rendered under one header, e.g. "Performance & Kernel Control". */
-data class ToolSectionDef(val name: String, val tools: List<ToolDef>)
+data class ToolSectionDef(val name: String, val tools: List<ToolDef>, val nameKey: String = "")
 
 data class FlushMode(val name: String, val desc: String, val command: String)
 

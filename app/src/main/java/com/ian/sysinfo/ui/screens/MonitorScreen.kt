@@ -1,12 +1,10 @@
 package com.ian.sysinfo.ui.screens
 
-import androidx.compose.foundation.horizontalScroll
+import android.content.Context
+import android.os.BatteryManager
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Devices
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -15,26 +13,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ian.sysinfo.ui.ShimmerLayout
-import com.ian.sysinfo.ui.components.HistoryBuffer
-import com.ian.sysinfo.ui.components.MonitorLineChart
-import com.ian.sysinfo.ui.components.rememberHistoryBuffer
-import com.ian.sysinfo.ui.screens.dashboard.BentoCard
-import com.ian.sysinfo.ui.screens.dashboard.MiniStat
-import com.ian.sysinfo.ui.screens.dashboard.Section
 import com.ian.sysinfo.util.RootUtil
 import com.ian.sysinfo.util.SystemInfo
-import android.content.Context
-import android.os.BatteryManager
+import com.ian.sysinfo.util.components.rememberHistoryBuffer
+import com.ian.sysinfo.util.dashboard.Section
+import com.ian.sysinfo.util.monitor.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private data class CpuCluster(
-    val label: String, val gov: String,
-    val curFreq: String, val minFreq: String, val maxFreq: String,
-)
-
 private const val CHART_MAX = 60
+private val SECTIONS = listOf("CPU", "GPU", "Memory", "Battery", "Network")
 
 private fun readCpuUsage(prevIdle: Long, prevTotal: Long): Pair<Float, Pair<Long, Long>> {
     val stat = RootUtil.readSysfs("/proc/stat") ?: return 0f to (prevIdle to prevTotal)
@@ -75,10 +65,10 @@ private fun readGpuFreq(): String =
         ?: "N/A"
 
 private fun readMemPct(): Float {
-    val memInfo = RootUtil.readSysfs("/proc/meminfo") ?: return 0f
-    val lines = memInfo.lines()
-    val total = lines.firstOrNull { it.startsWith("MemTotal:") }?.replace(Regex("[^0-9]"), "")?.toLongOrNull() ?: 0L
-    val avail = lines.firstOrNull { it.startsWith("MemAvailable:") }?.replace(Regex("[^0-9]"), "")?.toLongOrNull() ?: 0L
+    val total = RootUtil.readSysfs("/proc/meminfo")?.lines()
+        ?.firstOrNull { it.startsWith("MemTotal:") }?.replace(Regex("[^0-9]"), "")?.toLongOrNull() ?: 0L
+    val avail = RootUtil.readSysfs("/proc/meminfo")?.lines()
+        ?.firstOrNull { it.startsWith("MemAvailable:") }?.replace(Regex("[^0-9]"), "")?.toLongOrNull() ?: 0L
     return if (total > 0) (total - avail).toFloat() / total * 100f else 0f
 }
 
@@ -106,14 +96,12 @@ fun MonitorScreen() {
     }
 
     if (loading) { ShimmerLayout("default"); return }
-    sys?.let { MonitorContent(it, context) }
+    sys?.let { MonitorPager(it, context) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun MonitorContent(sys: SystemInfo, context: Context) {
-    val tabs = listOf("CPU", "GPU", "Memory", "Battery", "Network")
-    var selectedTab by remember { mutableStateOf(0) }
+private fun MonitorPager(sys: SystemInfo, context: Context) {
     var perCore by remember { mutableStateOf(false) }
 
     var prevIdle by remember { mutableLongStateOf(0L) }; var prevTotal by remember { mutableLongStateOf(0L) }
@@ -186,153 +174,63 @@ private fun MonitorContent(sys: SystemInfo, context: Context) {
         }
     }
 
+    val data = MonitorData(
+        sys = sys,
+        cpuUsage = cpuUsage, cpuUsageH = cpuUsageH, cpuTempH = cpuTempH,
+        clusters = clusters, coreFreqs = coreFreqs, perCore = perCore,
+        gpuLoad = gpuLoad, gpuFreq = gpuFreq, gpuLoadH = gpuLoadH, gpuTempH = gpuTempH,
+        memPct = memPct, memH = memH,
+        battLevel = battLevel, battH = battH,
+        netRxRate = netRxRate, netTxRate = netTxRate, netRxH = netRxH, netTxH = netTxH,
+        onPerCoreChange = { perCore = it }
+    )
+
+    val pagerState = rememberPagerState(pageCount = { SECTIONS.size })
+    val scope = rememberCoroutineScope()
+
     Column(Modifier.fillMaxSize()) {
-        TabRow(selectedTabIndex = selectedTab, containerColor = MaterialTheme.colorScheme.background) {
-            tabs.forEachIndexed { i, label ->
+        // Section indicator chips
+        ScrollableTabRow(
+            selectedTabIndex = pagerState.currentPage,
+            containerColor = MaterialTheme.colorScheme.background,
+            edgePadding = 16.dp,
+            divider = {}
+        ) {
+            SECTIONS.forEachIndexed { i, label ->
                 Tab(
-                    selected = selectedTab == i, onClick = { selectedTab = i },
-                    text = { Text(label, fontWeight = if (selectedTab == i) FontWeight.Bold else FontWeight.Normal) }
+                    selected = pagerState.currentPage == i,
+                    onClick = { scope.launch { pagerState.animateScrollToPage(i) } },
+                    text = {
+                        Text(
+                            label,
+                            fontWeight = if (pagerState.currentPage == i) FontWeight.Bold else FontWeight.Normal
+                        )
+                    }
                 )
             }
         }
 
-        Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            if (selectedTab == 0) {
-                CpuTab(sys, cpuUsage, clusters, coreFreqs, cpuUsageH, cpuTempH, perCore) { perCore = it }
-            } else if (selectedTab == 1) {
-                GpuTab(sys, gpuLoad, gpuFreq, gpuLoadH, gpuTempH)
-            } else if (selectedTab == 2) {
-                MemoryTab(memPct, memH, sys)
-            } else if (selectedTab == 3) {
-                BatteryTab(battLevel, battH, sys)
-            } else if (selectedTab == 4) {
-                NetworkTab(netRxRate, netTxRate, netRxH, netTxH)
+        // Swipeable pages
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxSize()
+        ) { page ->
+            val section = when (page) {
+                0 -> cpuMonitorCard(data)
+                1 -> gpuMonitorCard(data)
+                2 -> memoryMonitorCard(data)
+                3 -> batteryMonitorCard(data)
+                4 -> networkMonitorCard(data)
+                else -> cpuMonitorCard(data)
+            }
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Section(label = section.label, icon = section.icon, content = section.content)
             }
         }
-    }
-}
-
-// ── CPU Tab ──
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun CpuTab(
-    sys: SystemInfo, cpuUsage: Float, clusters: List<CpuCluster>, coreFreqs: List<String>,
-    usageH: HistoryBuffer, tempH: HistoryBuffer, perCore: Boolean, setPerCore: (Boolean) -> Unit,
-) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        SegmentedButton(
-            selected = !perCore, onClick = { setPerCore(false) },
-            shape = SegmentedButtonDefaults.itemShape(0, 2)
-        ) { Text("Per cluster") }
-        SegmentedButton(
-            selected = perCore, onClick = { setPerCore(true) },
-            shape = SegmentedButtonDefaults.itemShape(1, 2)
-        ) { Text("Per core") }
-    }
-
-    BentoCard(Modifier.fillMaxWidth()) {
-        MonitorLineChart("CPU Usage", "${cpuUsage.toInt()}%", usageH.values, 0f, 100f)
-    }
-
-    BentoCard(Modifier.fillMaxWidth()) {
-        val t = tempH.values.lastOrNull() ?: 0f
-        MonitorLineChart("CPU Temperature", "${t.toInt()}°C", tempH.values, 30f, 85f,
-            criticalThreshold = 80f, unitSuffix = "°C", lineColor = MaterialTheme.colorScheme.error)
-    }
-
-    BentoCard(Modifier.fillMaxWidth()) {
-        Text("Cores", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(8.dp))
-        if (perCore) {
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                coreFreqs.forEachIndexed { i, freq ->
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("C$i", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(freq.filter { it.isDigit() || it == ' ' }.substringBefore(" "), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
-                    }
-                }
-            }
-        } else {
-            clusters.forEach { c ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(c.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold)
-                    Text(c.curFreq, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
-                }
-                Text("${c.gov}  ${c.minFreq} / ${c.maxFreq}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(4.dp))
-            }
-        }
-    }
-}
-
-// ── GPU Tab ──
-
-@Composable
-private fun GpuTab(sys: SystemInfo, gpuLoad: String, gpuFreq: String, loadH: HistoryBuffer, tempH: HistoryBuffer) {
-    BentoCard(Modifier.fillMaxWidth()) {
-        MonitorLineChart("GPU Load", gpuLoad, loadH.values, 0f, 100f, lineColor = MaterialTheme.colorScheme.tertiary)
-    }
-    BentoCard(Modifier.fillMaxWidth()) {
-        val t = if (sys.gpuTemp > 0f) sys.gpuTemp else tempH.values.lastOrNull() ?: 0f
-        MonitorLineChart("GPU Temperature", "${t.toInt()}°C", tempH.values, 30f, 85f,
-            criticalThreshold = 80f, unitSuffix = "°C", lineColor = MaterialTheme.colorScheme.error)
-    }
-    BentoCard(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            MiniStat("Model", sys.gpuModel.take(14))
-            MiniStat("Freq", gpuFreq)
-            MiniStat("Load", gpuLoad)
-        }
-    }
-}
-
-// ── Memory Tab ──
-
-@Composable
-private fun MemoryTab(memPct: Float, memH: HistoryBuffer, sys: SystemInfo) {
-    BentoCard(Modifier.fillMaxWidth()) {
-        MonitorLineChart("RAM Usage", "${memPct.toInt()}%", memH.values, 0f, 100f)
-    }
-    BentoCard(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            MiniStat("RAM", "${sys.ramUsed} / ${sys.ramTotal}")
-            MiniStat("Internal", "${sys.storageUsed} / ${sys.storageTotal}")
-            if (sys.sdCardAvailable) MiniStat("SD Card", "${sys.sdCardUsed} / ${sys.sdCardTotal}")
-        }
-    }
-}
-
-// ── Battery Tab ──
-
-@Composable
-private fun BatteryTab(battLevel: Float, battH: HistoryBuffer, sys: SystemInfo) {
-    BentoCard(Modifier.fillMaxWidth()) {
-        MonitorLineChart("Battery Level", "${battLevel.toInt()}%", battH.values, 0f, 100f)
-    }
-    BentoCard(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            MiniStat("Level", "${sys.batteryLevel}%")
-            MiniStat("Status", sys.batteryStatus)
-            MiniStat("Temp", "${sys.batteryTemp}°C")
-            MiniStat("Voltage", "${sys.batteryVoltage} mV")
-        }
-    }
-}
-
-// ── Network Tab ──
-
-@Composable
-private fun NetworkTab(netRxRate: Float, netTxRate: Float, rxH: HistoryBuffer, txH: HistoryBuffer) {
-    BentoCard(Modifier.fillMaxWidth()) {
-        val r = rxH.values.lastOrNull() ?: 0f
-        MonitorLineChart("Download (RX)", "${"%.1f".format(r)} KB/s", rxH.values, 0f, rxH.values.maxOrNull()?.coerceAtLeast(1f)?.times(1.2f) ?: 100f)
-    }
-    BentoCard(Modifier.fillMaxWidth()) {
-        val t = txH.values.lastOrNull() ?: 0f
-        MonitorLineChart("Upload (TX)", "${"%.1f".format(t)} KB/s", txH.values, 0f, txH.values.maxOrNull()?.coerceAtLeast(1f)?.times(1.2f) ?: 100f)
     }
 }

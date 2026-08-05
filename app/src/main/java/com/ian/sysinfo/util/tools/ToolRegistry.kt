@@ -16,17 +16,34 @@ fun buildToolSections(deps: ToolDeps): List<ToolSectionDef> = listOf(
             memoryManagementTool(deps),
             flushRamTool(),
             dndControlTool(deps),
-        )
+            tcpCongestionTool(deps),
+            kernelParamsTool(deps),
+            uclampTool(deps),
+            wireGuardTool(deps),
+        ),
+        nameKey = "section_performance",
     ),
     ToolSectionDef(
         "Advanced System Utilities",
         listOf(
             kernelFlasherTool(deps),
             dex2oatTool(deps),
+            compressorTool(deps),
+            upscaleTool(deps),
             ksuWebUiTool(deps),
             systemModdingTool(deps),
             appManagementTool(deps),
             fpsOverlayTool(deps),
-        )
+        ),
+        nameKey = "section_advanced",
+    ),
+    ToolSectionDef(
+        "Network & Security",
+        listOf(
+            networkCheckerTool(deps),
+            wifiWpsTool(deps),
+            playIntegrityTool(deps),
+        ),
+        nameKey = "section_network",
     ),
 )

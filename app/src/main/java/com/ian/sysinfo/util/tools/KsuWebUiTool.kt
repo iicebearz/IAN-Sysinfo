@@ -9,7 +9,7 @@ import com.ian.sysinfo.util.RootUtil
 fun ksuWebUiTool(deps: ToolDeps): ToolDef = ToolDef(
     icon = Icons.Filled.Public,
     title = "KsuWebUI",
-    subtitle = "Embedded WebUI for KernelSU module management",
+    subtitle = "Launch KernelSU WebUI",
     popupTitle = "KsuWebUI",
     popupOptions = listOf(
         PopupAction("Launch WebUI", "Open KernelSU WebUI interface") {
