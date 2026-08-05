@@ -1,16 +1,16 @@
 # IAN SysInfo
 
-Root system toolkit for Android — dashboard, live monitor, kernel tuning, network diagnostics, video compression, WiFi WPS testing, Play Integrity check, and AI image upscaling.
+Root system toolkit for Android — dashboard, live monitor, kernel tuning, network diagnostics, video compression, WiFi WPS testing, Play Integrity check, AI image upscaling, DNS changer, script runner, and root module management.
 
 **Stack:** Kotlin · Jetpack Compose · Material3 · libsu · Media3 · OkHttp
 
-**Min SDK 29 · Target 34 · compileSdk 36 · Version 2 Build 2**
+**Min SDK 29 · Target 34 · compileSdk 36**
 
 ## Screens
 
 - **Dashboard** — Bento grid: system overview, memory (RAM + storage), battery, CPU/GPU, thermal zones. Root auto-detected.
 - **Monitor** — Live charts (rolling 60-sample history): CPU/GPU usage + temp, memory, battery, network RX/TX. Refreshes every 2s.
-- **Tools** — Kernel tuning, system modding, video compression, image upscaling, network diagnostics, WiFi WPS testing, Play Integrity. Root required for write operations.
+- **Tools** — Kernel tuning, system modding, video compression, image upscaling, network diagnostics, WiFi WPS testing, Play Integrity, DNS changer, script runner, root module management. Root required for write operations.
 - **Profile** — App info, version, contributors.
 
 ## Tools
@@ -31,10 +31,18 @@ Root system toolkit for Android — dashboard, live monitor, kernel tuning, netw
 - **App Management** — Debloater, disable/enable/restore system apps.
 - **FPS Overlay** — Real-time FPS counter with CPU/GPU/temp/RAM stats. Game auto-detection.
 
+### Root Management
+- **Module Manager** — List, enable, disable, remove KernelSU modules. Reboot required after changes.
+- **Backup/Restore** — Full app backup (APK + data) and restore to `/sdcard/IAN-TOOLBOX/backup/`.
+
 ### Network & Security
 - **Network Checker** — DNS resolution, IPv4/IPv6 connectivity, HTTPS handshake, public IP + GeoIP, DNS provider latency (8 providers).
 - **WiFi WPS Tester** — Scan networks, test WPS PINs (Pixie Dust, default PIN, brute force, custom PIN). PIN database from 3wifi-wpspin (3333 PINs). Requires WiFi disabled during test.
 - **Play Integrity** — Google Play Integrity API attestation, DEVICE verdict check, MEETS_INTEGRITY verdict, JTI extraction and verification.
+- **DNS Changer** — Quick DNS switching (Cloudflare, Google, Quad9, OpenDNS, AdGuard, NextDNS, custom). Root required for programmatic changes.
+
+### Utilities
+- **Script Runner** — Execute shell scripts with root. Save/load scripts, view output history.
 
 ## IAN-TOOLBOX
 
@@ -44,7 +52,8 @@ Output directory structure created on device at `/sdcard/IAN-TOOLBOX/`:
 IAN-TOOLBOX/
 ├── kernel-flasher/   # Kernel flash logs and backups
 ├── compression/      # Compressed video/image output
-└── upscale/          # Upscaled image output
+├── upscale/          # Upscaled image output
+└── backup/           # App backups (APK + data)
 ```
 
 ## Dashboard Cards
@@ -75,6 +84,10 @@ IAN-TOOLBOX/
 - Dashboard shows root status
 - Write tools use `RootUtil.exec()` / `RootUtil.writeSysfs()`
 - Non-root: basic info from `/proc` and `/sys` still works
+
+## i18n
+
+7 languages: English, Chinese, Russian, German, Japanese, Brazilian Portuguese, Thai.
 
 ## Dependencies
 
@@ -119,55 +132,6 @@ IAN-TOOLBOX/
 3. For full-screen pages: define `@Composable fun NewToolNamePage(visible, onBack)`
 4. Add to section in `ToolRegistry.kt`
 5. Add routing in `ToolsScreen.kt`
-
-## Project Structure
-
-```
-IAN/app/src/main/java/com/ian/sysinfo/
-├── MainActivity.kt
-├── ui/
-│   ├── MainScreen.kt
-│   ├── SharedComponents.kt
-│   ├── Theme.kt
-│   └── screens/
-│       ├── DashboardScreen.kt
-│       ├── MonitorScreen.kt
-│       ├── ToolsScreen.kt
-│       └── ProfileScreen.kt
-└── util/
-    ├── RootUtil.kt
-    ├── SystemInfo.kt
-    ├── SystemStatsReader.kt
-    ├── GameDetector.kt
-    ├── dashboard/          (OverviewCard, MemoryCard, etc.)
-    ├── monitor/            (CpuMonitorCard, GpuMonitorCard, etc.)
-    ├── components/         (MonitorLineChart)
-    └── tools/
-        ├── ToolModels.kt
-        ├── ToolRegistry.kt
-        ├── IanToolbox.kt
-        ├── AndroidEnhancerTool.kt
-        ├── MemoryManagementTool.kt
-        ├── FlushRamTool.kt
-        ├── DndControlTool.kt
-        ├── KernelFlasherTool.kt
-        ├── Dex2oatTool.kt
-        ├── CompressorTool.kt
-        ├── CompressorPage.kt
-        ├── UpscaleTool.kt
-        ├── PlayIntegrityTool.kt
-        ├── KsuWebUiTool.kt
-        ├── SystemModdingTool.kt
-        ├── AppManagementTool.kt
-        ├── FPSOverlayTool.kt
-        ├── NetworkCheckerTool.kt
-        ├── WifiWpsTool.kt
-        ├── compressor/     (VideoCompressor, CompressorState, CompressionService)
-        ├── fpsoverlay/     (FPSOverlayService, View, Settings)
-        ├── upscale/        (UpscaleProcessor, UpscalePage)
-        ├── playintegrity/  (PlayIntegrityApi, Models, Page)
-        └── wifi/           (WpsPinGenerator)
-```
 
 ## Build
 

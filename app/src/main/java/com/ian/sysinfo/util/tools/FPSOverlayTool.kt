@@ -51,8 +51,12 @@ fun FPSOverlayPage(visible: Boolean, onBack: () -> Unit) {
 
     DisposableEffect(Unit) {
         val conn = object : ServiceConnection {
-            override fun onServiceConnected(name: ComponentName?, service: IBinder?) {}
-            override fun onServiceDisconnected(name: ComponentName?) { isRunning = false }
+            override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
+                isRunning = true
+            }
+            override fun onServiceDisconnected(name: ComponentName?) {
+                isRunning = false
+            }
         }
         context.bindService(Intent(context, FPSOverlayService::class.java), conn, Context.BIND_AUTO_CREATE)
         onDispose { context.unbindService(conn) }
@@ -118,7 +122,6 @@ fun FPSOverlayPage(visible: Boolean, onBack: () -> Unit) {
                         onClick = {
                             if (isRunning) {
                                 context.stopService(Intent(context, FPSOverlayService::class.java))
-                                isRunning = false
                             } else if (hasOverlayPerm) {
                                 context.startForegroundService(Intent(context, FPSOverlayService::class.java))
                                 isRunning = true
