@@ -62,16 +62,26 @@ fun RootManagementPage(visible: Boolean, onBack: () -> Unit) {
     fun loadModules() {
         scope.launch(Dispatchers.IO) {
             loading = true
-            modules = listModules()
-            loading = false
+            try {
+                modules = listModules()
+            } catch (e: Exception) {
+                status = "Error loading modules: ${e.message}"
+            } finally {
+                loading = false
+            }
         }
     }
 
     fun loadBackups() {
         scope.launch(Dispatchers.IO) {
             loading = true
-            backups = listBackups()
-            loading = false
+            try {
+                backups = listBackups()
+            } catch (e: Exception) {
+                status = "Error loading backups: ${e.message}"
+            } finally {
+                loading = false
+            }
         }
     }
 
@@ -328,6 +338,8 @@ private fun BackupCard(
     scope: kotlinx.coroutines.CoroutineScope,
     onStatusChange: (String) -> Unit
 ) {
+    var showConfirmDialog by remember { mutableStateOf(false) }
+
     Surface(
         shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.surface,
@@ -347,21 +359,53 @@ private fun BackupCard(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 IconButton(
-                    onClick = {
-                        scope.launch(Dispatchers.IO) {
-                            val result = restoreBackup(backup.packageName)
-                            onStatusChange(result)
-                        }
-                    }
+                    onClick = { showConfirmDialog = true }
                 ) {
                     Icon(Icons.Filled.Refresh, contentDescription = "Restore", modifier = Modifier.size(20.dp))
                 }
             }
         }
     }
+
+    if (showConfirmDialog) {
+        AlertDialog(
+            onDismissRequest = { showConfirmDialog = false },
+            title = { Text("Confirm Restore") },
+            text = { Text("This will overwrite all data for ${backup.packageName}. Continue?") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showConfirmDialog = false
+                        scope.launch(Dispatchers.IO) {
+                            val result = restoreBackup(backup.packageName)
+                            onStatusChange(result)
+                        }
+                    }
+                ) {
+                    Text("Restore")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showConfirmDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
 }
 
 // ── Shell functions ──
+
+private fun sanitizeModuleName(name: String): String? {
+    // Module names should only contain alphanumeric, dots, dashes, underscores
+    return if (name.matches(Regex("^[a-zA-Z0-9._-]+$"))) name else null
+}
+
+private fun sanitizePackageName(name: String): String? {
+    // Package names should not contain path traversal or shell metacharacters
+    if (name.contains("..") || name.contains("/") || name.contains("\\")) return null
+    return if (name.matches(Regex("^[a-zA-Z0-9._]+$"))) name else null
+}
 
 private fun listModules(): List<ModuleInfo> {
     val result = RootUtil.exec("ls /data/adb/modules/ 2>/dev/null")
@@ -369,6 +413,7 @@ private fun listModules(): List<ModuleInfo> {
 
     return result.out.filter { it.isNotBlank() }.mapNotNull { dir ->
         val name = dir.trim()
+        if (sanitizeModuleName(name) == null) return@mapNotNull null
         val moduleProp = RootUtil.execOrNull("cat /data/adb/modules/$name/module.prop 2>/dev/null") ?: return@mapNotNull null
         val version = Regex("version=(.+)").find(moduleProp)?.groupValues?.get(1) ?: "unknown"
         val disableFile = RootUtil.testFile("/data/adb/modules/$name/disable")
@@ -382,18 +427,20 @@ private fun listModules(): List<ModuleInfo> {
 }
 
 private fun toggleModule(name: String, enable: Boolean): String {
+    val safeName = sanitizeModuleName(name) ?: return "Invalid module name"
     return if (enable) {
-        RootUtil.exec("rm -f /data/adb/modules/$name/disable")
-        "Enabled: $name (reboot to apply)"
+        RootUtil.exec("rm -f /data/adb/modules/$safeName/disable")
+        "Enabled: $safeName (reboot to apply)"
     } else {
-        RootUtil.exec("touch /data/adb/modules/$name/disable")
-        "Disabled: $name (reboot to apply)"
+        RootUtil.exec("touch /data/adb/modules/$safeName/disable")
+        "Disabled: $safeName (reboot to apply)"
     }
 }
 
 private fun removeModule(name: String): String {
-    RootUtil.exec("rm -rf /data/adb/modules/$name")
-    return "Removed: $name (reboot to apply)"
+    val safeName = sanitizeModuleName(name) ?: return "Invalid module name"
+    RootUtil.exec("rm -rf /data/adb/modules/$safeName")
+    return "Removed: $safeName (reboot to apply)"
 }
 
 private fun listBackups(): List<BackupInfo> {
@@ -409,15 +456,6 @@ private fun listBackups(): List<BackupInfo> {
         val packageName = filename.removeSuffix(".tar.gz").substringBeforeLast("_")
         val timestamp = filename.substringAfterLast("_").removeSuffix(".tar.gz")
         BackupInfo(packageName, timestamp, size)
-    }
-}
-
-private fun formatSize(bytes: Long): String {
-    return when {
-        bytes >= 1_073_741_824 -> "${bytes / 1_073_741_824} GB"
-        bytes >= 1_048_576 -> "${bytes / 1_048_576} MB"
-        bytes >= 1024 -> "${bytes / 1024} KB"
-        else -> "$bytes B"
     }
 }
 
@@ -443,15 +481,16 @@ private fun backupAllApps(): String {
 }
 
 private fun restoreBackup(packageName: String): String {
+    val safePackageName = sanitizePackageName(packageName) ?: return "Invalid package name"
     val backupDir = "/sdcard/IAN-TOOLBOX/backups"
-    val result = RootUtil.exec("ls $backupDir/${packageName}_*.tar.gz 2>/dev/null | tail -1")
+    val result = RootUtil.exec("ls $backupDir/${safePackageName}_*.tar.gz 2>/dev/null | tail -1")
     val backupFile = result.out.firstOrNull()?.trim()
 
-    if (backupFile.isNullOrBlank()) return "No backup found for $packageName"
+    if (backupFile.isNullOrBlank()) return "No backup found for $safePackageName"
 
-    RootUtil.exec("rm -rf /data/data/$packageName/*")
-    val restoreResult = RootUtil.exec("tar -xzf $backupFile -C /data/data/$packageName 2>/dev/null")
-    RootUtil.exec("chown -R $(stat -c '%u:%g' /data/data/$packageName) /data/data/$packageName")
+    RootUtil.exec("rm -rf /data/data/$safePackageName/*")
+    val restoreResult = RootUtil.exec("tar -xzf $backupFile -C /data/data/$safePackageName 2>/dev/null")
+    RootUtil.exec("chown -R $(stat -c '%u:%g' /data/data/$safePackageName) /data/data/$safePackageName")
 
-    return if (restoreResult.isSuccess) "Restored: $packageName" else "Failed to restore $packageName"
+    return if (restoreResult.isSuccess) "Restored: $safePackageName" else "Failed to restore $safePackageName"
 }

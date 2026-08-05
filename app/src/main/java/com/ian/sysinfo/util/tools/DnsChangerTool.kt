@@ -62,8 +62,13 @@ fun DnsChangerPage(visible: Boolean, onBack: () -> Unit) {
     fun loadCurrentDns() {
         scope.launch(Dispatchers.IO) {
             loading = true
-            currentDns = getCurrentDns()
-            loading = false
+            try {
+                currentDns = getCurrentDns()
+            } catch (e: Exception) {
+                status = "Error loading DNS: ${e.message}"
+            } finally {
+                loading = false
+            }
         }
     }
 
@@ -224,6 +229,15 @@ private fun DnsProviderCard(
 
 // ── Shell functions ──
 
+private fun isValidIpAddress(ip: String): Boolean {
+    if (ip.isBlank()) return false
+    val parts = ip.split(".")
+    if (parts.size != 4) return false
+    return parts.all { part ->
+        part.toIntOrNull()?.let { it in 0..255 } == true
+    }
+}
+
 private fun getCurrentDns(): String {
     // Try to read from net.dns1
     val dns1 = RootUtil.execOrNull("getprop net.dns1")
@@ -237,14 +251,13 @@ private fun getCurrentDns(): String {
 }
 
 private fun setDns(primary: String, secondary: String): String {
+    if (!isValidIpAddress(primary)) return "Invalid primary DNS IP: $primary"
+    if (secondary.isNotBlank() && !isValidIpAddress(secondary)) return "Invalid secondary DNS IP: $secondary"
+
     // Set DNS properties
     RootUtil.exec("setprop net.dns1 $primary")
-    RootUtil.exec("setprop net.dns2 $secondary")
-
-    // Also update /etc/resolv.conf if writable (usually requires root)
-    RootUtil.exec("echo 'nameserver $primary' > /etc/resolv.conf")
     if (secondary.isNotBlank()) {
-        RootUtil.exec("echo 'nameserver $secondary' >> /etc/resolv.conf")
+        RootUtil.exec("setprop net.dns2 $secondary")
     }
 
     // Try to update via settings if available

@@ -50,12 +50,18 @@ fun ScriptRunnerPage(visible: Boolean, onBack: () -> Unit) {
     var output by remember { mutableStateOf("") }
     var isRunning by remember { mutableStateOf(false) }
     var showEditor by remember { mutableStateOf(false) }
+    var status by remember { mutableStateOf("") }
 
     fun loadScripts() {
         scope.launch(Dispatchers.IO) {
             loading = true
-            scripts = listScripts()
-            loading = false
+            try {
+                scripts = listScripts()
+            } catch (e: Exception) {
+                status = "Error loading scripts: ${e.message}"
+            } finally {
+                loading = false
+            }
         }
     }
 
@@ -311,8 +317,9 @@ private fun runScriptFile(path: String): String {
 }
 
 private fun executeScript(code: String): String {
-    val scriptFile = "/sdcard/scripts/tmp_script_$$.sh"
-    RootUtil.exec("echo '${code.replace("'", "'\\''")}' > $scriptFile")
+    val scriptFile = "/sdcard/scripts/tmp_script.sh"
+    // Write via heredoc to avoid shell injection through echo
+    RootUtil.exec("cat > $scriptFile << 'IANEOF'\n$code\nIANEOF")
     RootUtil.exec("chmod +x $scriptFile")
     val result = RootUtil.exec("sh $scriptFile 2>&1")
     RootUtil.exec("rm -f $scriptFile")
@@ -321,14 +328,5 @@ private fun executeScript(code: String): String {
         if (output.isEmpty()) "Script completed successfully" else output
     } else {
         "Error: ${result.err.joinToString("\n")}"
-    }
-}
-
-private fun formatSize(bytes: Long): String {
-    return when {
-        bytes >= 1_073_741_824 -> "${bytes / 1_073_741_824} GB"
-        bytes >= 1_048_576 -> "${bytes / 1_048_576} MB"
-        bytes >= 1024 -> "${bytes / 1024} KB"
-        else -> "$bytes B"
     }
 }
