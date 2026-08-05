@@ -439,7 +439,7 @@ private fun backupAllApps(): String {
         if (backupResult.isSuccess) successCount++ else failCount++
     }
 
-    "Backed up $successCount apps ($failCount failed)\nLocation: $backupDir"
+    return "Backed up $successCount apps ($failCount failed)\nLocation: $backupDir"
 }
 
 private fun restoreBackup(packageName: String): String {
