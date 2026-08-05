@@ -1,4 +1,4 @@
-package com.ian.sysinfo.ui.screens.dashboard
+package com.ian.sysinfo.util.dashboard
 
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.layout.ColumnScope

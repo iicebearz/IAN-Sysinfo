@@ -1,4 +1,4 @@
-package com.ian.sysinfo.ui.screens.dashboard
+package com.ian.sysinfo.util.dashboard
 
 import android.content.Context
 import android.content.Intent

@@ -1,4 +1,4 @@
-package com.ian.sysinfo.ui.screens.dashboard
+package com.ian.sysinfo.util.dashboard
 
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
@@ -150,16 +150,6 @@ fun Tag(text: String) {
 }
 
 @Composable
-fun Modifier.combinedClickableSimple(onClick: () -> Unit): Modifier {
-    val interactionSource = remember { MutableInteractionSource() }
-    return this.clickable(
-        interactionSource = interactionSource,
-        indication = null,
-        onClick = onClick
-    )
-}
-
-@Composable
 fun DashboardCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
@@ -245,30 +235,8 @@ fun CircularUsage(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.size(80.dp)
-        ) {
-            Canvas(Modifier.fillMaxSize()) {
-                val strokeWidth = 8.dp.toPx()
-                val radius = (size.minDimension - strokeWidth) / 2
-                val startAngle = -90f
-                val sweepAngle = 360f * animatedPercentage.value
-
-                drawCircle(
-                    color = color.copy(alpha = 0.15f),
-                    radius = radius,
-                    style = Stroke(strokeWidth, cap = StrokeCap.Round)
-                )
-
-                drawArc(
-                    color = color,
-                    startAngle = startAngle,
-                    sweepAngle = sweepAngle,
-                    useCenter = false,
-                    style = Stroke(strokeWidth, cap = StrokeCap.Round)
-                )
-            }
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(80.dp)) {
+            DonutRing(percentage, 80.dp, 8.dp, color)
             Text(
                 "${(animatedPercentage.value * 100).toInt()}%",
                 style = MaterialTheme.typography.titleMedium,
@@ -277,23 +245,12 @@ fun CircularUsage(
             )
         }
         Spacer(Modifier.height(8.dp))
-        Text(
-            used,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        Text(
-            "of $total",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(
-            label,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Text(used, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface)
+        Text("of $total", style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
