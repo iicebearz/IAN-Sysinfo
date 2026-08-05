@@ -43,7 +43,16 @@ fun buildToolSections(deps: ToolDeps): List<ToolSectionDef> = listOf(
             networkCheckerTool(deps),
             wifiWpsTool(deps),
             playIntegrityTool(deps),
+            dnsChangerTool(deps),
         ),
         nameKey = "section_network",
+    ),
+    ToolSectionDef(
+        "Root Management",
+        listOf(
+            rootManagementTool(deps),
+            scriptRunnerTool(deps),
+        ),
+        nameKey = "section_root",
     ),
 )

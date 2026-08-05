@@ -43,6 +43,12 @@ import com.ian.sysinfo.util.tools.UCLAMP_TITLE
 import com.ian.sysinfo.util.tools.UclampPage
 import com.ian.sysinfo.util.tools.WIREGUARD_TITLE
 import com.ian.sysinfo.util.tools.WireGuardPage
+import com.ian.sysinfo.util.tools.ROOT_MANAGEMENT_TITLE
+import com.ian.sysinfo.util.tools.RootManagementPage
+import com.ian.sysinfo.util.tools.SCRIPT_RUNNER_TITLE
+import com.ian.sysinfo.util.tools.ScriptRunnerPage
+import com.ian.sysinfo.util.tools.DNS_CHANGER_TITLE
+import com.ian.sysinfo.util.tools.DnsChangerPage
 import com.ian.sysinfo.util.tools.SYSTEM_MODDING_TITLE
 import com.ian.sysinfo.util.tools.SystemModdingPage
 import com.ian.sysinfo.util.tools.WIFI_WPS_TITLE
@@ -225,6 +231,9 @@ fun ToolsScreen() {
             KERNEL_PARAMS_TITLE -> KernelParamsPage(visible = true, onBack = { selectedTool = null })
             UCLAMP_TITLE -> UclampPage(visible = true, onBack = { selectedTool = null })
             WIREGUARD_TITLE -> WireGuardPage(visible = true, onBack = { selectedTool = null })
+            ROOT_MANAGEMENT_TITLE -> RootManagementPage(visible = true, onBack = { selectedTool = null })
+            SCRIPT_RUNNER_TITLE -> ScriptRunnerPage(visible = true, onBack = { selectedTool = null })
+            DNS_CHANGER_TITLE -> DnsChangerPage(visible = true, onBack = { selectedTool = null })
             else -> FullScreenTool(visible = true, onDismiss = { selectedTool = null }, title = tool.popupTitle) {
                 Column(Modifier.fillMaxSize()) {
                     tool.popupOptions.forEach { opt -> PopupOption(opt.label, opt.desc) { opt.action() } }

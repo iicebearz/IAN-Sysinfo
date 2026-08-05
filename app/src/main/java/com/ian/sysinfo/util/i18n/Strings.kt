@@ -507,6 +507,75 @@ private val strings = mapOf(
         Lang.PT_BR to "Root necessário",
         Lang.TH to "ต้องการ Root",
     ),
+
+    // ── Root Management ──
+    "section_root" to mapOf(
+        Lang.EN to "Root Management",
+        Lang.ZH to "Root管理",
+        Lang.RU to "Управление Root",
+        Lang.DE to "Root-Verwaltung",
+        Lang.JA to "Root管理",
+        Lang.PT_BR to "Gerenciamento Root",
+        Lang.TH to "การจัดการ Root",
+    ),
+    "root_mgmt_title" to mapOf(
+        Lang.EN to "Root Management",
+        Lang.ZH to "Root管理",
+        Lang.RU to "Управление Root",
+        Lang.DE to "Root-Verwaltung",
+        Lang.JA to "Root管理",
+        Lang.PT_BR to "Gerenciamento Root",
+        Lang.TH to "การจัดการ Root",
+    ),
+    "root_mgmt_sub" to mapOf(
+        Lang.EN to "Module manager, app backup/restore",
+        Lang.ZH to "模块管理、应用备份/恢复",
+        Lang.RU to "Модули, бэкап/восстановление",
+        Lang.DE to "Module, App-Backup/Restore",
+        Lang.JA to "モジュール、アプリバックアップ/復元",
+        Lang.PT_BR to "Gerenciar módulos, backup/restaurar apps",
+        Lang.TH to "จัดการโมดูล สำรอง/กู้คืนแอป",
+    ),
+
+    // ── Script Runner ──
+    "script_title" to mapOf(
+        Lang.EN to "Script Runner",
+        Lang.ZH to "脚本运行器",
+        Lang.RU to "Запуск скриптов",
+        Lang.DE to "Skript-Ausführer",
+        Lang.JA to "スクリプトランナー",
+        Lang.PT_BR to "Executar Scripts",
+        Lang.TH to "รันสคริปต์",
+    ),
+    "script_sub" to mapOf(
+        Lang.EN to "Execute shell scripts from /sdcard",
+        Lang.ZH to "执行/sdcard中的shell脚本",
+        Lang.RU to "Запуск shell-скриптов из /sdcard",
+        Lang.DE to "Shell-Skripte aus /sdcard ausführen",
+        Lang.JA to "sdcardのシェルスクリプトを実行",
+        Lang.PT_BR to "Executar scripts shell do /sdcard",
+        Lang.TH to "รันสคริปต์เชลล์จาก /sdcard",
+    ),
+
+    // ── DNS Changer ──
+    "dns_title" to mapOf(
+        Lang.EN to "DNS Changer",
+        Lang.ZH to "DNS切换器",
+        Lang.RU to "Смена DNS",
+        Lang.DE to "DNS-Wechsler",
+        Lang.JA to "DNSチェンジャー",
+        Lang.PT_BR to "Trocar DNS",
+        Lang.TH to "เปลี่ยน DNS",
+    ),
+    "dns_sub" to mapOf(
+        Lang.EN to "Quick DNS switching",
+        Lang.ZH to "快速切换DNS",
+        Lang.RU to "Быстрая смена DNS",
+        Lang.DE to "Schneller DNS-Wechsel",
+        Lang.JA to "DNSクイック切替",
+        Lang.PT_BR to "Alterar DNS rapidamente",
+        Lang.TH to "สลับ DNS อย่างรวดเร็ว",
+    ),
 )
 
 private fun detectLang(): Lang {
