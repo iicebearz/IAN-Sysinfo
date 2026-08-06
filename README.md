@@ -11,7 +11,7 @@ Root system toolkit for Android — dashboard, live monitor, kernel tuning, netw
 - **Dashboard** — Bento grid: system overview, memory (RAM + storage), battery, CPU/GPU, thermal zones. Root auto-detected.
 - **Monitor** — Live charts (rolling 60-sample history): CPU/GPU usage + temp, memory, battery, network RX/TX. Refreshes every 2s.
 - **Tools** — Kernel tuning, system modding, video compression, image upscaling, network diagnostics, WiFi WPS testing, Play Integrity, DNS changer, script runner, root module management. Root required for write operations.
-- **Profile** — App info, version, contributors.
+- **Profile** — App info, version, in-app update checker (GitHub releases), contributors.
 
 ## Tools
 
@@ -25,11 +25,11 @@ Root system toolkit for Android — dashboard, live monitor, kernel tuning, netw
 - **Kernel Flasher** — Flash kernel image, backup/restore boot partition to `/sdcard/IAN-TOOLBOX/kernel-flasher/`.
 - **Dex2oat Compiler** — Compile all/system apps with speed-profile mode.
 - **Video Compressor** — Native video & image compression. Video: Media3 Transformer, H.264/H.265/AV1 codec, quality presets, resolution scaling, FPS reduction, audio removal. Image: quality presets (Low/Medium/High), max resolution (720p/1080p/1440p), EXIF rotation handling. Runs as foreground service with progress notifications.
-- **Image Upscale** — ONNX-based super-resolution upscaling (2x/4x), Real-ESRGAN compatible models, output to `/sdcard/IAN-TOOLBOX/upscale/`.
+- **Image Upscale** — Upscale images locally (bilinear resize + color/saturation/contrast boost) or via any compatible AI upscaling API (custom URL + key), output to `/sdcard/IAN-TOOLBOX/upscale/`.
 - **KSU WebUI** — Launch KernelSU WebUI for module management.
 - **System Modding** — DPI changer, build.prop editor, settings DB viewer.
 - **App Management** — Debloater, disable/enable/restore system apps.
-- **FPS Overlay** — Real-time FPS counter with CPU/GPU/temp/RAM stats. Game auto-detection.
+- **FPS Overlay** — Real-time FPS counter with CPU/GPU/temp/RAM/network stats. Draggable, configurable appearance.
 
 ### Root Management
 - **Module Manager** — List, enable, disable, remove KernelSU modules. Reboot required after changes.
@@ -38,6 +38,7 @@ Root system toolkit for Android — dashboard, live monitor, kernel tuning, netw
 ### Network & Security
 - **Network Checker** — DNS resolution, IPv4/IPv6 connectivity, HTTPS handshake, public IP + GeoIP, DNS provider latency (8 providers).
 - **WiFi WPS Tester** — Scan networks, test WPS PINs (Pixie Dust, default PIN, brute force, custom PIN). PIN database from 3wifi-wpspin (3333 PINs). Requires WiFi disabled during test.
+- **WiFi Password Viewer** — View saved WiFi passwords via root.
 - **Play Integrity** — Google Play Integrity API attestation, DEVICE verdict check, MEETS_INTEGRITY verdict, JTI extraction and verification.
 - **DNS Changer** — Quick DNS switching (Cloudflare, Google, Quad9, OpenDNS, AdGuard, NextDNS, custom). Root required for programmatic changes.
 
@@ -97,6 +98,7 @@ IAN-TOOLBOX/
 | Material3 | — |
 | Navigation Compose | 2.8.5 |
 | Activity Compose | 1.9.3 |
+| Fragment KTX | 1.8.5 |
 | Core KTX | 1.13.1 |
 | Lifecycle Runtime KTX | 2.8.7 |
 | Material Icons Extended | — |
@@ -122,7 +124,8 @@ IAN-TOOLBOX/
 | `PACKAGE_USAGE_STATS` | Extended stats (optional) |
 | `ACCESS_NOTIFICATION_POLICY` | DND control |
 | `SYSTEM_ALERT_WINDOW` | FPS overlay |
-| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` | Compression and FPS overlay services |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC`, `FOREGROUND_SERVICE_SPECIAL_USE` | Compression and FPS overlay services |
+| `REQUEST_INSTALL_PACKAGES` | In-app update APK install |
 | `INTERNET` | Network checker, Play Integrity, upscaling |
 
 ## Adding a Tool
@@ -130,8 +133,8 @@ IAN-TOOLBOX/
 1. Create `NewToolNameTool.kt` in `util/tools/`
 2. Define `fun newToolNameTool(deps: ToolDeps): ToolDef`
 3. For full-screen pages: define `@Composable fun NewToolNamePage(visible, onBack)`
-4. Add to section in `ToolRegistry.kt`
-5. Add routing in `ToolsScreen.kt`
+4. Add to the relevant section in `ToolRegistry.kt`
+5. Add the page route (matched on tool title) in `ToolsScreen.kt`
 
 ## Build
 
