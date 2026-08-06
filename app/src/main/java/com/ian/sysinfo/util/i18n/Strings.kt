@@ -624,6 +624,26 @@ private val strings = mapOf(
         Lang.TH to "เครือข่ายเปิด",
     ),
 
+    // ── FPS Overlay ──
+    "fps_overlay_title" to mapOf(
+        Lang.EN to "FPS Overlay",
+        Lang.ZH to "FPS悬浮窗",
+        Lang.RU to "FPS Оверлей",
+        Lang.DE to "FPS Overlay",
+        Lang.JA to "FPSオーバーレイ",
+        Lang.PT_BR to "FPS Overlay",
+        Lang.TH to "FPS โอเวอร์เลย์",
+    ),
+    "fps_overlay_sub" to mapOf(
+        Lang.EN to "Real-time FPS & system stats overlay",
+        Lang.ZH to "实时FPS和系统状态悬浮窗",
+        Lang.RU to "Наложение FPS и системной статистики",
+        Lang.DE to "Echtzeit-FPS & Systemstatistiken Overlay",
+        Lang.JA to "リアルタイムFPS＆システム統計オーバーレイ",
+        Lang.PT_BR to "Overlay de FPS e estatísticas do sistema em tempo real",
+        Lang.TH to "โอเวอร์เลย์ FPS และสถิติระบบเรียลไทม์",
+    ),
+
     // ── Update ──
     "update_title" to mapOf(
         Lang.EN to "Update",
