@@ -33,7 +33,7 @@ import sangiorgi.wps.lib.models.NetworkToTest
 
 internal const val WIFI_WPS_TITLE = "WiFi WPS Tester"
 
-fun wifiWpsTool(deps: ToolDeps): ToolDef = ToolDef(
+fun wifiWpsTool(): ToolDef = ToolDef(
     icon = Icons.Filled.Wifi,
     title = WIFI_WPS_TITLE,
     subtitle = "Scan networks & test WPS PINs",

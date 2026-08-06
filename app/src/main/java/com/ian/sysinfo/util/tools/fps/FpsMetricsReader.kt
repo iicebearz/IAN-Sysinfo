@@ -1,6 +1,7 @@
 package com.ian.sysinfo.util.tools.fps
 
 import com.ian.sysinfo.util.RootUtil
+import com.ian.sysinfo.util.tools.formatSize
 
 data class OverlayMetrics(
     val fps: Int = 0,
@@ -106,13 +107,6 @@ object FpsMetricsReader {
     private fun readNetBytes(direction: String): String {
         val out = RootUtil.execOrNull("cat /sys/class/net/wlan0/statistics/$direction") ?: return "N/A"
         val bytes = out.toLongOrNull() ?: return "N/A"
-        return formatBytes(bytes)
-    }
-
-    private fun formatBytes(bytes: Long): String = when {
-        bytes < 1024 -> "$bytes B"
-        bytes < 1024 * 1024 -> "${bytes / 1024} KB"
-        bytes < 1024 * 1024 * 1024 -> "${bytes / (1024 * 1024)} MB"
-        else -> "${"%.2f".format(bytes / (1024.0 * 1024 * 1024))} GB"
+        return formatSize(bytes)
     }
 }

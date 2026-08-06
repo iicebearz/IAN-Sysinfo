@@ -32,8 +32,8 @@ fun PlayIntegrityPage(visible: Boolean, onBack: () -> Unit) {
     val clipboard = LocalClipboardManager.current
 
     var result by remember { mutableStateOf<PlayIntegrityResult>(PlayIntegrityResult.Idle) }
-    var serverUrl by remember { mutableStateOf("") }
-    var useLocalNonce by remember { mutableStateOf(true) }
+    var serverUrl by remember { mutableStateOf(PlayIntegrityPrefs.getServerUrl(context)) }
+    var useLocalNonce by remember { mutableStateOf(PlayIntegrityPrefs.getUseLocalNonce(context)) }
     var expandedSection by remember { mutableStateOf<String?>(null) }
 
     fun runCheck() {
@@ -77,7 +77,10 @@ fun PlayIntegrityPage(visible: Boolean, onBack: () -> Unit) {
             // Server URL input
             OutlinedTextField(
                 value = serverUrl,
-                onValueChange = { serverUrl = it },
+                onValueChange = {
+                    serverUrl = it
+                    PlayIntegrityPrefs.setServerUrl(context, it)
+                },
                 label = { Text("Verification Server URL") },
                 placeholder = { Text("https://your-server.com") },
                 modifier = Modifier.fillMaxWidth(),
@@ -96,7 +99,10 @@ fun PlayIntegrityPage(visible: Boolean, onBack: () -> Unit) {
             ) {
                 FilterChip(
                     selected = useLocalNonce,
-                    onClick = { useLocalNonce = true },
+                    onClick = {
+                        useLocalNonce = true
+                        PlayIntegrityPrefs.setUseLocalNonce(context, true)
+                    },
                     label = { Text("Local Nonce") },
                     modifier = Modifier.weight(1f),
                     colors = FilterChipDefaults.filterChipColors(
@@ -105,7 +111,10 @@ fun PlayIntegrityPage(visible: Boolean, onBack: () -> Unit) {
                 )
                 FilterChip(
                     selected = !useLocalNonce,
-                    onClick = { useLocalNonce = false },
+                    onClick = {
+                        useLocalNonce = false
+                        PlayIntegrityPrefs.setUseLocalNonce(context, false)
+                    },
                     label = { Text("Server Nonce") },
                     modifier = Modifier.weight(1f),
                     colors = FilterChipDefaults.filterChipColors(
@@ -156,15 +165,18 @@ private fun IntegrityResultCard(
     val deviceVerdicts = response.deviceIntegrity?.deviceRecognitionVerdict ?: emptyList()
     val hasStrong = deviceVerdicts.any { it.contains("STRONG") }
     val hasBasic = deviceVerdicts.any { it.contains("BASIC") }
+    val hasVirtual = deviceVerdicts.any { it.contains("VIRTUAL") }
     val deviceLevel = when {
         hasStrong -> "Strong"
         hasBasic -> "Basic"
+        hasVirtual -> "Virtual"
         deviceVerdicts.isNotEmpty() -> "Partial"
         else -> "None"
     }
     val deviceColor = when {
         hasStrong -> Color(0xFF39D353)
         hasBasic -> Color(0xFFFFB547)
+        hasVirtual -> Color(0xFF5AC8FA)
         else -> Color(0xFFFF5A5A)
     }
 
@@ -257,9 +269,19 @@ private fun IntegrityResultCard(
             deviceVerdicts.forEach { verdict ->
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
                     Icon(
-                        if (verdict.contains("STRONG")) Icons.Outlined.CheckCircle else Icons.Outlined.Info,
+                        when {
+                            verdict.contains("STRONG") -> Icons.Outlined.CheckCircle
+                            verdict.contains("BASIC") -> Icons.Outlined.Info
+                            verdict.contains("VIRTUAL") -> Icons.Outlined.PhoneAndroid
+                            else -> Icons.Outlined.Cancel
+                        },
                         contentDescription = null,
-                        tint = if (verdict.contains("STRONG")) Color(0xFF39D353) else MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = when {
+                            verdict.contains("STRONG") -> Color(0xFF39D353)
+                            verdict.contains("BASIC") -> Color(0xFFFFB547)
+                            verdict.contains("VIRTUAL") -> Color(0xFF5AC8FA)
+                            else -> Color(0xFFFF5A5A)
+                        },
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(Modifier.width(8.dp))
@@ -289,6 +311,18 @@ private fun IntegrityResultCard(
                 }
             }
         }
+    }
+
+    DetailSection("Account Details", expandedSection == "account", { onToggleSection("account") }) {
+        response.accountDetails?.let { account ->
+            DetailRow("Licensing", account.appLicensingVerdict ?: "N/A")
+        } ?: Text("No account details", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+
+    DetailSection("Environment", expandedSection == "environment", { onToggleSection("environment") }) {
+        response.environmentDetails?.let { env ->
+            DetailRow("Play Protect", env.playProtectVerdict ?: "N/A")
+        } ?: Text("No environment details", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 
     DetailSection("Request Details", expandedSection == "request", { onToggleSection("request") }) {

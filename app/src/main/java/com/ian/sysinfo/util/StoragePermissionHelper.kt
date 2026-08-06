@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
-import com.ian.sysinfo.util.tools.IanToolbox
 
 object StoragePermissionHelper {
     private const val PREFS_NAME = "ian_storage"
@@ -30,9 +29,5 @@ object StoragePermissionHelper {
                 context, Manifest.permission.WRITE_EXTERNAL_STORAGE
             ) == PackageManager.PERMISSION_GRANTED
         }
-    }
-
-    fun createToolboxDirs() {
-        IanToolbox.ensureDirs()
     }
 }

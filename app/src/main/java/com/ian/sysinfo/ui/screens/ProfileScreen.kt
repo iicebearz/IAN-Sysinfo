@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.ian.sysinfo.BuildConfig
 import com.ian.sysinfo.R
 import com.ian.sysinfo.ui.ShimmerLayout
+import com.ian.sysinfo.util.components.UpdateCard
 
 private data class Credit(val name: String, val url: String, val desc: String)
 
@@ -77,6 +78,10 @@ fun ProfileScreen() {
         Spacer(Modifier.height(20.dp))
 
         InfoCard()
+
+        Spacer(Modifier.height(14.dp))
+
+        UpdateCard()
 
         Spacer(Modifier.height(14.dp))
 

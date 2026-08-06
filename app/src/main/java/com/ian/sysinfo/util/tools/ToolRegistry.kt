@@ -28,11 +28,12 @@ fun buildToolSections(deps: ToolDeps): List<ToolSectionDef> = listOf(
         listOf(
             kernelFlasherTool(deps),
             dex2oatTool(deps),
-            compressorTool(deps),
-            upscaleTool(deps),
+            compressorTool(),
+            upscaleTool(),
             ksuWebUiTool(deps),
             systemModdingTool(deps),
             appManagementTool(deps),
+            fpsOverlayTool(deps),
         ),
         nameKey = "section_advanced",
     ),
@@ -40,9 +41,9 @@ fun buildToolSections(deps: ToolDeps): List<ToolSectionDef> = listOf(
         "Network & Security",
         listOf(
             networkCheckerTool(deps),
-            wifiWpsTool(deps),
+            wifiWpsTool(),
             wifiPasswordTool(deps),
-            playIntegrityTool(deps),
+            playIntegrityTool(),
             dnsChangerTool(deps),
         ),
         nameKey = "section_network",
@@ -54,12 +55,5 @@ fun buildToolSections(deps: ToolDeps): List<ToolSectionDef> = listOf(
             scriptRunnerTool(deps),
         ),
         nameKey = "section_root",
-    ),
-    ToolSectionDef(
-        "Monitoring",
-        listOf(
-            fpsOverlayTool(deps),
-        ),
-        nameKey = "section_monitoring",
     ),
 )
