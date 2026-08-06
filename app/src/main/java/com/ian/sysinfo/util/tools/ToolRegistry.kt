@@ -33,7 +33,6 @@ fun buildToolSections(deps: ToolDeps): List<ToolSectionDef> = listOf(
             ksuWebUiTool(deps),
             systemModdingTool(deps),
             appManagementTool(deps),
-            fpsOverlayTool(deps),
         ),
         nameKey = "section_advanced",
     ),
@@ -42,6 +41,7 @@ fun buildToolSections(deps: ToolDeps): List<ToolSectionDef> = listOf(
         listOf(
             networkCheckerTool(deps),
             wifiWpsTool(deps),
+            wifiPasswordTool(deps),
             playIntegrityTool(deps),
             dnsChangerTool(deps),
         ),
