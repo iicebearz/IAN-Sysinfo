@@ -48,6 +48,8 @@ import com.ian.sysinfo.util.tools.SCRIPT_RUNNER_TITLE
 import com.ian.sysinfo.util.tools.ScriptRunnerPage
 import com.ian.sysinfo.util.tools.DNS_CHANGER_TITLE
 import com.ian.sysinfo.util.tools.DnsChangerPage
+import com.ian.sysinfo.util.tools.FPS_OVERLAY_TITLE
+import com.ian.sysinfo.util.tools.FpsOverlayConfigPage
 import com.ian.sysinfo.util.tools.SYSTEM_MODDING_TITLE
 import com.ian.sysinfo.util.tools.SystemModdingPage
 import com.ian.sysinfo.util.tools.WIFI_PASSWORD_TITLE
@@ -235,6 +237,7 @@ fun ToolsScreen() {
             ROOT_MANAGEMENT_TITLE -> RootManagementPage(visible = true, onBack = { selectedTool = null })
             SCRIPT_RUNNER_TITLE -> ScriptRunnerPage(visible = true, onBack = { selectedTool = null })
             DNS_CHANGER_TITLE -> DnsChangerPage(visible = true, onBack = { selectedTool = null })
+            FPS_OVERLAY_TITLE -> FpsOverlayConfigPage(visible = true, onBack = { selectedTool = null })
             else -> FullScreenTool(visible = true, onDismiss = { selectedTool = null }, title = tool.popupTitle) {
                 Column(Modifier.fillMaxSize()) {
                     tool.popupOptions.forEach { opt -> PopupOption(opt.label, opt.desc) { opt.action() } }

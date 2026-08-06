@@ -55,4 +55,11 @@ fun buildToolSections(deps: ToolDeps): List<ToolSectionDef> = listOf(
         ),
         nameKey = "section_root",
     ),
+    ToolSectionDef(
+        "Monitoring",
+        listOf(
+            fpsOverlayTool(deps),
+        ),
+        nameKey = "section_monitoring",
+    ),
 )
