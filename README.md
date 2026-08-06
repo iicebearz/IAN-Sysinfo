@@ -6,10 +6,6 @@
 
 Root system toolkit for Android — dashboard, live monitor, kernel tuning, network diagnostics, video compression, WiFi WPS testing, Play Integrity check, AI image upscaling, DNS changer, script runner, and root module management.
 
-**Stack:** Kotlin · Jetpack Compose · Material3 · libsu · Media3 · OkHttp
-
-**Min SDK 29 · Target 34 · compileSdk 36**
-
 ## Screens
 
 - **Dashboard** — Bento grid: system overview, memory (RAM + storage), battery, CPU/GPU, thermal zones. Root auto-detected.
@@ -59,90 +55,4 @@ IAN-TOOLBOX/
 ├── compression/      # Compressed video/image output
 ├── upscale/          # Upscaled image output
 └── backup/           # App backups (APK + data)
-```
-
-## Dashboard Cards
-
-| Card | Content |
-|------|---------|
-| Overview | Device, model, Android, kernel, uptime, deep sleep, root status, custom icon |
-| Memory | RAM + internal storage donut charts, expandable SD card |
-| Storage | Internal + SD capacity and usage |
-| Battery | Level, status, health, temp, voltage, current, charge type |
-| CPU | Cores, arch, governor, max freq, usage bars |
-| GPU | Model, freq, load, temp |
-| Thermal | CPU/GPU/battery temp summary, expandable sysfs zone list |
-
-## Monitor Tabs
-
-| Tab | Metrics |
-|-----|---------|
-| CPU | Usage %, temperature, cluster/core frequency |
-| GPU | Load, temperature, model, frequency |
-| Memory | Usage %, chart, storage summary |
-| Battery | Level chart, status, temp, voltage |
-| Network | RX/TX rate history (KB/s) |
-
-## Root
-
-- Auto-detects via libsu on launch
-- Dashboard shows root status
-- Write tools use `RootUtil.exec()` / `RootUtil.writeSysfs()`
-- Non-root: basic info from `/proc` and `/sys` still works
-
-## i18n
-
-7 languages: English, Chinese, Russian, German, Japanese, Brazilian Portuguese, Thai.
-
-## Dependencies
-
-| Library | Version |
-|---------|---------|
-| Compose BOM | 2024.10.01 |
-| Material3 | — |
-| Navigation Compose | 2.8.5 |
-| Activity Compose | 1.9.3 |
-| Fragment KTX | 1.8.5 |
-| Core KTX | 1.13.1 |
-| Lifecycle Runtime KTX | 2.8.7 |
-| Material Icons Extended | — |
-| libsu | 6.0.0 |
-| WpsConnectionLibrary | v2.0.0 |
-| Media3 Transformer | 1.5.0 |
-| Media3 Effect | 1.5.0 |
-| Media3 Common | 1.5.0 |
-| ExifInterface | 1.3.7 |
-| Play Integrity API | 1.4.0 |
-| Gson | 2.11.0 |
-| OkHttp | 4.12.0 |
-| Kotlin Coroutines Play Services | 1.8.1 |
-| Coil Compose | 2.7.0 |
-
-## Permissions
-
-| Permission | Purpose |
-|------------|---------|
-| `ACCESS_WIFI_STATE`, `CHANGE_WIFI_STATE` | WiFi scanning for WPS tester |
-| `ACCESS_NETWORK_STATE` | Network connectivity check |
-| `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | WiFi scan results (Android requirement) |
-| `PACKAGE_USAGE_STATS` | Extended stats (optional) |
-| `ACCESS_NOTIFICATION_POLICY` | DND control |
-| `SYSTEM_ALERT_WINDOW` | FPS overlay |
-| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC`, `FOREGROUND_SERVICE_SPECIAL_USE` | Compression and FPS overlay services |
-| `REQUEST_INSTALL_PACKAGES` | In-app update APK install |
-| `INTERNET` | Network checker, Play Integrity, upscaling |
-
-## Adding a Tool
-
-1. Create `NewToolNameTool.kt` in `util/tools/`
-2. Define `fun newToolNameTool(deps: ToolDeps): ToolDef`
-3. For full-screen pages: define `@Composable fun NewToolNamePage(visible, onBack)`
-4. Add to the relevant section in `ToolRegistry.kt`
-5. Add the page route (matched on tool title) in `ToolsScreen.kt`
-
-## Build
-
-```bash
-./gradlew assembleDebug     # Debug build
-./gradlew assembleRelease   # Release build (requires signing key)
 ```
