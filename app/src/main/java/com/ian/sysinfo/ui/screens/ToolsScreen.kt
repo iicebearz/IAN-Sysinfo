@@ -26,7 +26,6 @@ import com.ian.sysinfo.util.tools.AppManagementPage
 import com.ian.sysinfo.util.tools.CompressorPage
 import com.ian.sysinfo.util.tools.EnhancerSheetContent
 import com.ian.sysinfo.util.tools.FLUSH_RAM_TITLE
-import com.ian.sysinfo.util.tools.FPSOverlayPage
 import com.ian.sysinfo.util.tools.MEMORY_MANAGEMENT_TITLE
 import com.ian.sysinfo.util.tools.MemoryManagementPage
 import com.ian.sysinfo.util.tools.NETWORK_CHECKER_TITLE
@@ -51,6 +50,8 @@ import com.ian.sysinfo.util.tools.DNS_CHANGER_TITLE
 import com.ian.sysinfo.util.tools.DnsChangerPage
 import com.ian.sysinfo.util.tools.SYSTEM_MODDING_TITLE
 import com.ian.sysinfo.util.tools.SystemModdingPage
+import com.ian.sysinfo.util.tools.WIFI_PASSWORD_TITLE
+import com.ian.sysinfo.util.tools.WifiPasswordPage
 import com.ian.sysinfo.util.tools.WIFI_WPS_TITLE
 import com.ian.sysinfo.util.tools.WifiWpsPage
 import com.ian.sysinfo.util.tools.buildToolSections
@@ -222,9 +223,9 @@ fun ToolsScreen() {
             APP_MANAGEMENT_TITLE -> AppManagementPage(visible = true, onBack = { selectedTool = null })
             "Android Enhancer" -> { }
             "Compressor" -> CompressorPage(visible = true, onBack = { selectedTool = null })
-            "FPS Overlay" -> FPSOverlayPage(visible = true, onBack = { selectedTool = null })
             NETWORK_CHECKER_TITLE -> NetworkCheckerPage(visible = true, onBack = { selectedTool = null })
             WIFI_WPS_TITLE -> WifiWpsPage(visible = true, onBack = { selectedTool = null })
+            WIFI_PASSWORD_TITLE -> WifiPasswordPage(visible = true, onBack = { selectedTool = null })
             PLAY_INTEGRITY_TITLE -> PlayIntegrityPage(visible = true, onBack = { selectedTool = null })
             UPSCALE_TITLE -> UpscalePage(visible = true, onBack = { selectedTool = null })
             TCP_CONGESTION_TITLE -> TcpCongestionPage(visible = true, onBack = { selectedTool = null })
