@@ -1,5 +1,9 @@
 # IAN SysInfo
 
+<p align="center">
+  <img src="assets/banner.png" alt="IAN SysInfo banner" width="100%">
+</p>
+
 Root system toolkit for Android — dashboard, live monitor, kernel tuning, network diagnostics, video compression, WiFi WPS testing, Play Integrity check, AI image upscaling, DNS changer, script runner, and root module management.
 
 **Stack:** Kotlin · Jetpack Compose · Material3 · libsu · Media3 · OkHttp
